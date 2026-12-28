@@ -1,0 +1,46 @@
+{
+    "name": "tracking-platform/backend",
+    "description": "Self-hosted tracking backend and web application",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2 <9.0",
+        "php-64bit": "*",
+        "ext-ctype": "*",
+        "ext-fileinfo": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-tokenizer": "*"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "TrackingPlatform\\": "source/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TrackingPlatform\\Tests\\Support\\": "tests/support/",
+            "TrackingPlatform\\Tests\\Unit\\": "tests/unit/",
+            "TrackingPlatform\\Tests\\Integration\\": "tests/integration/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "scripts": {
+        "test": ["Composer\\Config::disableProcessTimeout", "phpunit"],
+        "analyse": "phpstan analyse --memory-limit=256M",
+        "cs-check": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "syntax": "@php tools/diagnostics/check-syntax.php",
+        "build-runtime": "@php tools/build/build-runtime.php"
+    }
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+tool_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if php -r 'exit(extension_loaded("iconv") ? 0 : 1);'; then
+    exec composer "$@"
+fi
+export PHP_INI_SCAN_DIR="${PHP_INI_SCAN_DIR-}:$tool_dir/php-conf"
+exec composer "$@"

@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    phpVersion: 80200
+    paths:
+        - source/src
+    scanFiles:
+        - source/update-bootstrap.php
+    tmpDir: .phpstan.cache
+    treatPhpDocTypesAsCertain: false

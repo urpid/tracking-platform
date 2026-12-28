@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "result": {
+    "logic_sha256": "c3909489347fc5a290db915eb9f61d91ee107e4bbd68b6bc2e9ac2a310580e7d",
+    "provider_schema": 4784128,
+    "source": "package",
+    "package_sha256": "49de834aac584d40dd18aed2858cd9cb08f6667ae4b659215887c9c107e9b8e1",
+    "dataset_sha256": "90c669a2fa88c243a34f1acfd60fd425cdaf850ce70fa69d3efeca3e3e3d56ae",
+    "apn_version": 8,
+    "carrier_version": 134217771
+  }
+}

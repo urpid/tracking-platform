@@ -1,0 +1,3 @@
+node_modules/
+*.tpbackup
+.DS_Store

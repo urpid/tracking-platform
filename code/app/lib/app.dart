@@ -1,0 +1,245 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'core/i18n/app_strings.dart';
+import 'core/models/server_profile.dart';
+import 'core/state/app_state.dart';
+import 'features/backend/backend_tab.dart';
+import 'features/landing/landing_page.dart';
+import 'features/profiles/profiles_tab.dart';
+import 'features/tracker/tracker_tab.dart';
+
+class TrackingPlatformApp extends StatefulWidget {
+  final AppState appState;
+  final BackendWebViewBuilder? webViewBuilder;
+
+  const TrackingPlatformApp({
+    super.key,
+    required this.appState,
+    this.webViewBuilder,
+  });
+
+  @override
+  State<TrackingPlatformApp> createState() => _TrackingPlatformAppState();
+}
+
+class _TrackingPlatformAppState extends State<TrackingPlatformApp>
+    with WidgetsBindingObserver {
+  final GlobalKey<BackendTabState> _backendTabKey = GlobalKey<BackendTabState>();
+  final GlobalKey<ProfilesTabState> _profilesTabKey =
+      GlobalKey<ProfilesTabState>();
+  int _selectedIndex = 0;
+  bool _landingInitialized = false;
+  bool _showLandingPage = false;
+  bool _landingOpenedFromSettings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      widget.appState.refreshNativeState();
+    }
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _startSetupFromLanding({String? prefilledServerUrl}) {
+    setState(() {
+      _showLandingPage = false;
+      _landingOpenedFromSettings = false;
+      _selectedIndex = 2;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _profilesTabKey.currentState?.openProfileEditor(
+        initialServerUrl: prefilledServerUrl,
+      );
+    });
+  }
+
+  void _openLandingFromSettings() {
+    setState(() {
+      _showLandingPage = true;
+      _landingOpenedFromSettings = true;
+    });
+  }
+
+  void _closeLanding() {
+    setState(() {
+      final returnToSettings = _landingOpenedFromSettings;
+      _showLandingPage = false;
+      _landingOpenedFromSettings = false;
+      if (returnToSettings) {
+        _selectedIndex = 2;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const seed = Color(0xFF0F766E);
+    return ListenableBuilder(
+      listenable: widget.appState,
+      builder: (context, _) {
+        if (widget.appState.isInitialized && !_landingInitialized) {
+          _landingInitialized = true;
+          _showLandingPage = widget.appState.activeProfile == null;
+        }
+        final strings = AppStrings.resolveLocales(
+          widget.appState.appLanguage,
+          WidgetsBinding.instance.platformDispatcher.locales,
+        );
+        return AppStringsScope(
+          strings: strings,
+          child: MaterialApp(
+            title: 'JustWeird Tracking Platform',
+            locale: Locale(strings.isGerman ? 'de' : 'en'),
+            supportedLocales: const <Locale>[Locale('de'), Locale('en')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: seed,
+                brightness: Brightness.light,
+              ),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: seed,
+                brightness: Brightness.dark,
+              ),
+            ),
+            home: !widget.appState.isInitialized
+                ? const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  )
+                : _showLandingPage
+                ? PopScope(
+                    canPop: false,
+                    onPopInvokedWithResult: (didPop, _) async {
+                      if (didPop) return;
+                      if (_landingOpenedFromSettings) {
+                        _closeLanding();
+                      } else {
+                        await SystemNavigator.pop();
+                      }
+                    },
+                    child: LandingPage(
+                      state: widget.appState,
+                      showBackButton: _landingOpenedFromSettings,
+                      onBack: _landingOpenedFromSettings ? _closeLanding : null,
+                      onStartCustomSetup: () => _startSetupFromLanding(),
+                      onStartHostedSetup: () => _startSetupFromLanding(
+                        prefilledServerUrl: ServerProfile.hostedPlatformUrl,
+                      ),
+                      onClose: _closeLanding,
+                    ),
+                  )
+                : PopScope(
+                    canPop: false,
+                    onPopInvokedWithResult: (didPop, _) async {
+                      if (didPop) return;
+                      if (_selectedIndex == 0) {
+                        final handled =
+                            await (_backendTabKey.currentState
+                                    ?.handleSystemBack() ??
+                                Future<bool>.value(false));
+                        if (handled) return;
+                        await SystemNavigator.pop();
+                      } else {
+                        setState(() => _selectedIndex = 0);
+                      }
+                    },
+                    child: Scaffold(
+                      appBar: AppBar(
+                        title: const Text('Tracking Platform'),
+                        actions: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Chip(
+                              avatar: Icon(
+                                widget.appState.trackerStatus.isRunning
+                                    ? Icons.gps_fixed
+                                    : Icons.gps_off,
+                                size: 16,
+                              ),
+                              label: Text(
+                                widget.appState.trackerStatus.isRunning
+                                    ? strings.gpsActiveChip
+                                    : strings.gpsOffChip,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      body: IndexedStack(
+                        index: _selectedIndex,
+                        children: <Widget>[
+                          BackendTab(
+                            key: _backendTabKey,
+                            state: widget.appState,
+                            onOpenProfilesTab: () =>
+                                setState(() => _selectedIndex = 2),
+                            webViewBuilder: widget.webViewBuilder,
+                          ),
+                          TrackerTab(
+                            state: widget.appState,
+                            onOpenProfilesTab: () =>
+                                setState(() => _selectedIndex = 2),
+                          ),
+                          ProfilesTab(
+                            key: _profilesTabKey,
+                            state: widget.appState,
+                            onOpenLandingPage: _openLandingFromSettings,
+                          ),
+                        ],
+                      ),
+                      bottomNavigationBar: NavigationBar(
+                        selectedIndex: _selectedIndex,
+                        onDestinationSelected: (index) =>
+                            setState(() => _selectedIndex = index),
+                        destinations: <NavigationDestination>[
+                          NavigationDestination(
+                            icon: const Icon(Icons.public_outlined),
+                            selectedIcon: const Icon(Icons.public),
+                            label: strings.navBackend,
+                          ),
+                          NavigationDestination(
+                            icon: const Icon(Icons.my_location_outlined),
+                            selectedIcon: const Icon(Icons.my_location),
+                            label: strings.navTracker,
+                          ),
+                          NavigationDestination(
+                            icon: const Icon(Icons.tune_outlined),
+                            selectedIcon: const Icon(Icons.tune),
+                            label: strings.navSettings,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}

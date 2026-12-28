@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "command": {
+    "id": "cmd_AAAAAAAAAAAAAAAAAAAAAA",
+    "type": "apn_data_update",
+    "logic_sha256": "c3909489347fc5a290db915eb9f61d91ee107e4bbd68b6bc2e9ac2a310580e7d",
+    "provider_schema": 4784128,
+    "size": 508441,
+    "sha256": "49de834aac584d40dd18aed2858cd9cb08f6667ae4b659215887c9c107e9b8e1",
+    "download_url": "https://example.invalid/index.php?route=api%2Fv1%2Fapn-data%2Fapa_BBBBBBBBBBBBBBBBBBBBBA%2Fdownload",
+    "update_policy": "wifi_only"
+  }
+}

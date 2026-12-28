@@ -1,0 +1,26 @@
+{
+  "name": "tracking-platform-browser-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:assets": "node tools/build/build-assets.mjs",
+    "test:browser": "playwright test",
+    "test:form-feedback": "node tests/integration/browser/form-feedback.integration.mjs",
+    "test:auth-fragments": "node tests/integration/browser/auth-fragments.integration.mjs",
+    "test:telemetry-display": "node tests/integration/browser/telemetry-display.integration.mjs",
+    "test:local-time": "node tests/integration/browser/local-time.integration.mjs",
+    "test:device-types-reauth": "node tests/integration/browser/device-types-reauth.integration.mjs",
+    "test:setup-recovery": "node tests/integration/browser/setup-recovery.integration.mjs",
+    "lint": "eslint source/assets/*.js tests/integration/browser tests/integration/http/*.mjs tools/**/*.mjs",
+    "format:check": "prettier --check source/assets/*.css source/assets/*.js tests/integration/browser tests/integration/http/*.mjs tools/**/*.mjs"
+  },
+  "dependencies": {
+    "jquery": "4.0.0",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "eslint": "10.12.0",
+    "prettier": "3.9.10"
+  }
+}

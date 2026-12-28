@@ -1,0 +1,1926 @@
+[
+  {
+    "ecosystem": "composer",
+    "name": "clue/ndjson-react",
+    "version": "v1.3.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/clue/reactphp-ndjson.git",
+      "reference": "392dc165fce93b5bb5c637b67e59619223c931b0"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "composer/pcre",
+    "version": "3.4.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/composer/pcre.git",
+      "reference": "d5a341b3fb61f3001970940afb1d332968a183ed"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "composer/semver",
+    "version": "3.5.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/composer/semver.git",
+      "reference": "528948210cc46f967a4b98e83b19e76f2b504993"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "composer/xdebug-handler",
+    "version": "3.0.5",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/composer/xdebug-handler.git",
+      "reference": "6c1925561632e83d60a44492e0b344cf48ab85ef"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "ergebnis/agent-detector",
+    "version": "1.2.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/ergebnis/agent-detector.git",
+      "reference": "e211f17928c8b95a51e06040792d57f5462fb271"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "evenement/evenement",
+    "version": "v3.0.2",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/igorw/evenement.git",
+      "reference": "0a16b0d71ab13284339abb99d9d2bd813640efbc"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "fidry/cpu-core-counter",
+    "version": "1.4.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/theofidry/cpu-core-counter.git",
+      "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "friendsofphp/php-cs-fixer",
+    "version": "v3.95.27",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer.git",
+      "reference": "1d0c68ee5f37446d8ad5970b82384cd1bb0a3317"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "myclabs/deep-copy",
+    "version": "1.14.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/myclabs/DeepCopy.git",
+      "reference": "8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "nikic/php-parser",
+    "version": "v5.9.0",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/nikic/PHP-Parser.git",
+      "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phar-io/manifest",
+    "version": "2.0.4",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/phar-io/manifest.git",
+      "reference": "54750ef60c58e43759730615a392c31c80e23176"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phar-io/version",
+    "version": "3.2.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/phar-io/version.git",
+      "reference": "4f7fd7836c6f332bb2933569e566a0d6c4cbed74"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpstan/phpstan",
+    "version": "2.3.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {},
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpunit/php-code-coverage",
+    "version": "11.0.12",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
+      "reference": "2c1ed04922802c15e1de5d7447b4856de949cf56"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpunit/php-file-iterator",
+    "version": "5.1.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/php-file-iterator.git",
+      "reference": "2f3a64888c814fc235386b7387dd5b5ed92ad903"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpunit/php-invoker",
+    "version": "5.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/php-invoker.git",
+      "reference": "c1ca3814734c07492b3d4c5f794f4b0995333da2"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpunit/php-text-template",
+    "version": "4.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/php-text-template.git",
+      "reference": "3e0404dc6b300e6bf56415467ebcb3fe4f33e964"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpunit/php-timer",
+    "version": "7.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/php-timer.git",
+      "reference": "3b415def83fbcb41f991d9ebf16ae4ad8b7837b3"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "phpunit/phpunit",
+    "version": "11.5.57",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/phpunit.git",
+      "reference": "36b75bf56a8535623f5b3e24b27ea1823759da1a"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "psr/container",
+    "version": "2.0.2",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/container.git",
+      "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "psr/event-dispatcher",
+    "version": "1.0.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/event-dispatcher.git",
+      "reference": "dbefd12671e8a14ec7f180cab83036ed26714bb0"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "psr/log",
+    "version": "3.0.2",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/log.git",
+      "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/cache",
+    "version": "v1.2.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/cache.git",
+      "reference": "d47c472b64aa5608225f47965a484b75c7817d5b"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/child-process",
+    "version": "v0.6.7",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/child-process.git",
+      "reference": "970f0e71945556422ee4570ccbabaedc3cf04ad3"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/dns",
+    "version": "v1.14.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/dns.git",
+      "reference": "7562c05391f42701c1fccf189c8225fece1cd7c3"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/event-loop",
+    "version": "v1.6.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/event-loop.git",
+      "reference": "ba276bda6083df7e0050fd9b33f66ad7a4ac747a"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/promise",
+    "version": "v3.3.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/promise.git",
+      "reference": "23444f53a813a3296c1368bb104793ce8d88f04a"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/socket",
+    "version": "v1.17.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/socket.git",
+      "reference": "ef5b17b81f6f60504c539313f94f2d826c5faa08"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "react/stream",
+    "version": "v1.4.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/reactphp/stream.git",
+      "reference": "1e5b0acb8fe55143b5b426817155190eb6f5b18d"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/cli-parser",
+    "version": "3.0.2",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/cli-parser.git",
+      "reference": "15c5dd40dc4f38794d383bb95465193f5e0ae180"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/code-unit",
+    "version": "3.0.3",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/code-unit.git",
+      "reference": "54391c61e4af8078e5b276ab082b6d3c54c9ad64"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/code-unit-reverse-lookup",
+    "version": "4.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/code-unit-reverse-lookup.git",
+      "reference": "183a9b2632194febd219bb9246eee421dad8d45e"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/comparator",
+    "version": "6.3.3",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/comparator.git",
+      "reference": "2c95e1e86cb8dd41beb8d502057d1081ccc8eca9"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/complexity",
+    "version": "4.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/complexity.git",
+      "reference": "ee41d384ab1906c68852636b6de493846e13e5a0"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/diff",
+    "version": "6.0.2",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/diff.git",
+      "reference": "b4ccd857127db5d41a5b676f24b51371d76d8544"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/environment",
+    "version": "7.2.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/environment.git",
+      "reference": "a5c75038693ad2e8d4b6c15ba2403532647830c4"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/exporter",
+    "version": "6.3.2",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/exporter.git",
+      "reference": "70a298763b40b213ec087c51c739efcaa90bcd74"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/global-state",
+    "version": "7.0.2",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/global-state.git",
+      "reference": "3be331570a721f9a4b5917f4209773de17f747d7"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/lines-of-code",
+    "version": "3.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/lines-of-code.git",
+      "reference": "d36ad0d782e5756913e42ad87cb2890f4ffe467a"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/object-enumerator",
+    "version": "6.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/object-enumerator.git",
+      "reference": "f5b498e631a74204185071eb41f33f38d64608aa"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/object-reflector",
+    "version": "4.0.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/object-reflector.git",
+      "reference": "6e1a43b411b2ad34146dee7524cb13a068bb35f9"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/recursion-context",
+    "version": "6.0.3",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/recursion-context.git",
+      "reference": "f6458abbf32a6c8174f8f26261475dc133b3d9dc"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/type",
+    "version": "5.1.3",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/type.git",
+      "reference": "f77d2d4e78738c98d9a68d2596fe5e8fa380f449"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "sebastian/version",
+    "version": "5.0.2",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/sebastianbergmann/version.git",
+      "reference": "c687e3387b99f5b03b6caa64c74b63e2936ff874"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "staabm/side-effects-detector",
+    "version": "1.0.5",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/staabm/side-effects-detector.git",
+      "reference": "d8334211a140ce329c13726d4a715adbddd0a163"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/console",
+    "version": "v8.1.9",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/console.git",
+      "reference": "630e74196a2635ec0f06c12bd3fb47cfedf85157"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/deprecation-contracts",
+    "version": "v3.7.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/deprecation-contracts.git",
+      "reference": "f3202fa1b5097b0af062dc978b32ecf63404e31d"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/event-dispatcher",
+    "version": "v8.1.5",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/event-dispatcher.git",
+      "reference": "7458da64220376b2e0dc2d8451bf43382c1ad297"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/event-dispatcher-contracts",
+    "version": "v3.7.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/event-dispatcher-contracts.git",
+      "reference": "c7de7a00ffb67842132da02ea92988a39ccd9f4e"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/filesystem",
+    "version": "v8.1.9",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/filesystem.git",
+      "reference": "43d109c803d22c00bb820ed45df250b6a8792ca2"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/finder",
+    "version": "v8.1.8",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/finder.git",
+      "reference": "bd4fed193a3132c91c5c93595cbfc78988915822"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/options-resolver",
+    "version": "v8.1.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/options-resolver.git",
+      "reference": "88f9c561f678a02d54b897014049fa839e33ff82"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-ctype",
+    "version": "v1.37.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-ctype.git",
+      "reference": "141046a8f9477948ff284fa65be2095baafb94f2"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-intl-grapheme",
+    "version": "v1.43.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-intl-grapheme.git",
+      "reference": "5cac8f4db97208823aa353f59a01faad2da52c75"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-intl-normalizer",
+    "version": "v1.43.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-intl-normalizer.git",
+      "reference": "ebd57ccc7edb93d632e184efbe7693d2517bab3b"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-mbstring",
+    "version": "v1.43.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-mbstring.git",
+      "reference": "4d5d331bf731e0aedbc6b2f5e61135b7b7996a72"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-php80",
+    "version": "v1.43.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-php80.git",
+      "reference": "9c6a5d6b01ca51d486c813e9a9c0ed55f208bb74"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-php81",
+    "version": "v1.38.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-php81.git",
+      "reference": "6bfb9c766cacffbc8e118cb87217d08ed84e5cd7"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-php84",
+    "version": "v1.43.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-php84.git",
+      "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/polyfill-php85",
+    "version": "v1.43.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/polyfill-php85.git",
+      "reference": "86a42cbcc07adc331481a5ab310a4024bfc227f6"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/process",
+    "version": "v8.1.9",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/process.git",
+      "reference": "59a682fd049b2d4d37c444f5ac21b7d01b8c7189"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/service-contracts",
+    "version": "v3.7.3",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/service-contracts.git",
+      "reference": "15e6a07ec2a2c75ceb1b21dd98105ee8456d2257"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/stopwatch",
+    "version": "v8.1.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/stopwatch.git",
+      "reference": "21c07b026905d596e8379caeb115d87aa479499d"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "symfony/string",
+    "version": "v8.1.9",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/symfony/string.git",
+      "reference": "07fb208558f941eab50ec49c89c2a6a93fb11f01"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "composer",
+    "name": "theseer/tokenizer",
+    "version": "1.3.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/theseer/tokenizer.git",
+      "reference": "b7489ce515e168639d17feec34b8847c326b0b3c"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@cacheable/memory",
+    "version": "2.2.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/cacheable.git",
+      "directory": "packages/cacheable"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@cacheable/utils",
+    "version": "2.5.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/cacheable.git",
+      "directory": "packages/utils"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint-community/eslint-utils",
+    "version": "4.10.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/eslint-community/eslint-utils"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "eslint-visitor-keys",
+    "version": "3.4.3",
+    "license": "Apache-2.0",
+    "source": "eslint/eslint-visitor-keys",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint-community/regexpp",
+    "version": "4.12.2",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/eslint-community/regexpp"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint/config-array",
+    "version": "0.23.5",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/eslint/rewrite.git",
+      "directory": "packages/config-array"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint/config-helpers",
+    "version": "0.7.0",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/eslint/rewrite.git",
+      "directory": "packages/config-helpers"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint/core",
+    "version": "1.2.1",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/eslint/rewrite.git",
+      "directory": "packages/core"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint/object-schema",
+    "version": "3.0.5",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/eslint/rewrite.git",
+      "directory": "packages/object-schema"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@eslint/plugin-kit",
+    "version": "0.7.3",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/eslint/rewrite.git",
+      "directory": "packages/plugin-kit"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@humanfs/core",
+    "version": "0.19.2",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/humanwhocodes/humanfs.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@humanfs/node",
+    "version": "0.16.8",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/humanwhocodes/humanfs.git",
+      "directory": "packages/node"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@humanfs/types",
+    "version": "0.15.0",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/humanwhocodes/humanfs.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@humanwhocodes/module-importer",
+    "version": "1.0.1",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/humanwhocodes/module-importer.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@humanwhocodes/retry",
+    "version": "0.4.3",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/humanwhocodes/retry.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@keyv/bigmap",
+    "version": "1.3.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/keyv.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@keyv/serialize",
+    "version": "1.1.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/keyv.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@playwright/test",
+    "version": "1.64.1",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/microsoft/playwright.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@types/esrecurse",
+    "version": "4.3.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/esrecurse"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@types/estree",
+    "version": "1.0.9",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/estree"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@types/json-schema",
+    "version": "7.0.15",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "directory": "types/json-schema"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "acorn",
+    "version": "8.19.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/acornjs/acorn.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "acorn-jsx",
+    "version": "5.3.2",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/acornjs/acorn-jsx"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "ajv",
+    "version": "6.15.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/ajv-validator/ajv.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "balanced-match",
+    "version": "4.0.4",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/juliangruber/balanced-match.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "brace-expansion",
+    "version": "5.0.12",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/juliangruber/brace-expansion.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "cacheable",
+    "version": "2.5.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/cacheable.git",
+      "directory": "packages/cacheable"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "cross-spawn",
+    "version": "7.0.6",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git@github.com:moxystudio/node-cross-spawn.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/debug-js/debug.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "deep-is",
+    "version": "0.1.4",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "http://github.com/thlorenz/deep-is.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "escape-string-regexp",
+    "version": "4.0.0",
+    "license": "MIT",
+    "source": "sindresorhus/escape-string-regexp",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "eslint",
+    "version": "10.12.0",
+    "license": "MIT",
+    "source": "eslint/eslint",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "eslint-scope",
+    "version": "9.1.2",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/eslint/js.git",
+      "directory": "packages/eslint-scope"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "eslint-visitor-keys",
+    "version": "5.0.1",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/eslint/js.git",
+      "directory": "packages/eslint-visitor-keys"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "espree",
+    "version": "11.2.0",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/eslint/js.git",
+      "directory": "packages/espree"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "esquery",
+    "version": "1.7.0",
+    "license": "BSD-3-Clause",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/estools/esquery.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "esrecurse",
+    "version": "4.3.0",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/estools/esrecurse.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "estraverse",
+    "version": "5.3.0",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "http://github.com/estools/estraverse.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "esutils",
+    "version": "2.0.3",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "http://github.com/estools/esutils.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "fast-deep-equal",
+    "version": "3.1.3",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/epoberezkin/fast-deep-equal.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "fast-json-stable-stringify",
+    "version": "2.1.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/epoberezkin/fast-json-stable-stringify.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "fast-levenshtein",
+    "version": "2.0.6",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/hiddentao/fast-levenshtein.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "file-entry-cache",
+    "version": "11.1.5",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/cacheable.git",
+      "directory": "packages/file-entry-cache"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "find-up",
+    "version": "5.0.0",
+    "license": "MIT",
+    "source": "sindresorhus/find-up",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "flat-cache",
+    "version": "6.1.23",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/cacheable.git",
+      "directory": "packages/flat-cache"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "flatted",
+    "version": "3.4.4",
+    "license": "ISC",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/WebReflection/flatted.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "glob-parent",
+    "version": "6.0.2",
+    "license": "ISC",
+    "source": "gulpjs/glob-parent",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "hashery",
+    "version": "1.5.1",
+    "license": "MIT",
+    "source": "https://github.com/jaredwray/hashery.git",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "hookified",
+    "version": "1.15.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/hookified.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "ignore",
+    "version": "5.3.2",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git@github.com:kaelzhang/node-ignore.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "imurmurhash",
+    "version": "0.1.4",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/jensyt/imurmurhash-js"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "is-extglob",
+    "version": "2.1.1",
+    "license": "MIT",
+    "source": "jonschlinkert/is-extglob",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "is-glob",
+    "version": "4.0.3",
+    "license": "MIT",
+    "source": "micromatch/is-glob",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "isexe",
+    "version": "2.0.0",
+    "license": "ISC",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/isaacs/isexe.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "jquery",
+    "version": "4.0.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jquery/jquery.git"
+    },
+    "usage": "browser-runtime",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "json-schema-traverse",
+    "version": "0.4.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/epoberezkin/json-schema-traverse.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "json-stable-stringify-without-jsonify",
+    "version": "1.0.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/samn/json-stable-stringify.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "keyv",
+    "version": "5.6.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/keyv.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "leaflet",
+    "version": "1.9.4",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/Leaflet/Leaflet.git"
+    },
+    "usage": "browser-runtime",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "levn",
+    "version": "0.4.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/gkz/levn.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "locate-path",
+    "version": "6.0.0",
+    "license": "MIT",
+    "source": "sindresorhus/locate-path",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "minimatch",
+    "version": "10.2.6",
+    "license": "BlueOak-1.0.0",
+    "source": {
+      "type": "git",
+      "url": "git@github.com:isaacs/minimatch"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+    "source": "vercel/ms",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "natural-compare",
+    "version": "1.4.0",
+    "license": "MIT",
+    "source": "git://github.com/litejs/natural-compare-lite.git",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "optionator",
+    "version": "0.9.4",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/gkz/optionator.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "p-limit",
+    "version": "3.1.0",
+    "license": "MIT",
+    "source": "sindresorhus/p-limit",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "p-locate",
+    "version": "5.0.0",
+    "license": "MIT",
+    "source": "sindresorhus/p-locate",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "path-exists",
+    "version": "4.0.0",
+    "license": "MIT",
+    "source": "sindresorhus/path-exists",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "path-key",
+    "version": "3.1.1",
+    "license": "MIT",
+    "source": "sindresorhus/path-key",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "playwright",
+    "version": "1.64.1",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/microsoft/playwright.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "playwright-core",
+    "version": "1.64.1",
+    "license": "Apache-2.0",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/microsoft/playwright.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "prelude-ls",
+    "version": "1.2.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/gkz/prelude-ls.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "prettier",
+    "version": "3.9.10",
+    "license": "MIT",
+    "source": "prettier/prettier",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "punycode",
+    "version": "2.3.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "https://github.com/mathiasbynens/punycode.js.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "qified",
+    "version": "0.10.1",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/qified.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "hookified",
+    "version": "2.2.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git+https://github.com/jaredwray/hookified.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "shebang-command",
+    "version": "2.0.0",
+    "license": "MIT",
+    "source": "kevva/shebang-command",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "shebang-regex",
+    "version": "3.0.0",
+    "license": "MIT",
+    "source": "sindresorhus/shebang-regex",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "type-check",
+    "version": "0.4.0",
+    "license": "MIT",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/gkz/type-check.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "uri-js",
+    "version": "4.4.1",
+    "license": "BSD-2-Clause",
+    "source": {
+      "type": "git",
+      "url": "http://github.com/garycourt/uri-js"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "which",
+    "version": "2.0.2",
+    "license": "ISC",
+    "source": {
+      "type": "git",
+      "url": "git://github.com/isaacs/node-which.git"
+    },
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "word-wrap",
+    "version": "1.2.5",
+    "license": "MIT",
+    "source": "jonschlinkert/word-wrap",
+    "usage": "development",
+    "modified": false
+  },
+  {
+    "ecosystem": "npm",
+    "name": "yocto-queue",
+    "version": "0.1.0",
+    "license": "MIT",
+    "source": "sindresorhus/yocto-queue",
+    "usage": "development",
+    "modified": false
+  }
+]

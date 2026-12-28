@@ -1,0 +1,476 @@
+{
+  "original_hex": "24474e4747412c3132303030302e30302c343730302e303030302c4e2c30313130302e303030302c452c312c30382c302e392c3132332e342c4d2c34372e302c4d2c2c2a30300d0a24474e474c4c2c343730302e303030302c4e2c30313130302e303030302c452c3132303030302e30302c412c412a30300d0a24474e4753412c412c332c30312c30322c2c2c2c2c2c2c2c2c2c2c312e322c302e382c302e392c312a30300d0a2447504753562c322c312c30352c30312c34352c3132332c302c30322c2c3233342c2c30332c31302c2c32302c30342c34302c3330302c33302c312a30300d0a2447504753562c322c322c30352c30352c33302c3130302c2c312a30300d0a24474e524d432c3132303030302e30302c412c343730302e303030302c4e2c30313130302e303030302c452c312e302c39302e302c3237313032362c2c2c412a30300d0a24474e5654472c39302e302c542c2c4d2c312e302c4e2c312e3835322c4b2c412a30300d0a24474e5a44412c3132303030302e30302c32372c31302c323032362c30302c30302a30300d0a24474e4752532c3132303030302e30302c312c302e302c2d302e312c2c2c2c2c2c2c2c2c2c2c312c312a30300d0a24474e4753542c3132303030302e30302c302e302c312e302c302e352c39302e302c302e382c302e392c312e322a30300d0a24474e474e532c3132303030302e30302c343730302e303030302c4e2c30313130302e303030302c452c41412c30382c302e392c3132332e342c34372e302c2c2c562a30300d0a2450554e4b4e4f574e2c656d7074792c2c7a65726f2c302c7061727469616c2c636f6e74696e7565640d0a245042494e4152592c000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff2c2c0d0a2b43474e5353494e464f3a20332c30392c30352c30302c30302c333131332e3333303635302c4e2c31323132312e3236323535342c452c3133313131372c3039313931382e30302c2d33322e392c312e302c3235352e302c312e312c302e382c302e372c31340d0a2b43474e5353494e464f3a202c2c2c2c2c2c2c2c0d0a2b43475053494e464f3a202c2c2c2c2c2c2c2c0d0a50524f445543543a2073796e7468657469632d676e73730d0a2b414750533a206578616d706c652d7374617475730d0a2450494e434f4d504c4554452c2c",
+  "records": [
+    {
+      "capture_profile": "gnss-raw-v1",
+      "capture_uptime_ms": "1000",
+      "telemetry": {
+        "tracker_voltage": 0,
+        "gnss": {
+          "version": 1,
+          "session": "17",
+          "captured_at_ms": "1000",
+          "capture_utc_ms": "1793102400000",
+          "lost_bytes": "0",
+          "lost_messages": "0",
+          "manual_contact": false,
+          "chunks": [
+            [
+              "1000",
+              0,
+              3,
+              [
+                "$GNGGA",
+                "120000.00",
+                "4700.0000",
+                "N",
+                "01100.0000",
+                "E",
+                "1",
+                "08",
+                "0.9",
+                "123.4",
+                "M",
+                "47.0",
+                "M",
+                "",
+                "*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1001",
+              0,
+              3,
+              [
+                "$GNGLL",
+                "4700.0000",
+                "N",
+                "01100.0000",
+                "E",
+                "120000.00",
+                "A",
+                "A*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1002",
+              0,
+              3,
+              [
+                "$GNGSA",
+                "A",
+                "3",
+                "01",
+                "02",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "1.2",
+                "0.8",
+                "0.9",
+                "1*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1003",
+              0,
+              3,
+              [
+                "$GPGSV",
+                "2",
+                "1",
+                "05",
+                "01",
+                "45",
+                "123",
+                "0",
+                "02",
+                "",
+                "234",
+                "",
+                "03",
+                "10",
+                "",
+                "20",
+                "04",
+                "40",
+                "300",
+                "30",
+                "1*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1004",
+              0,
+              3,
+              [
+                "$GPGSV",
+                "2",
+                "2",
+                "05",
+                "05",
+                "30",
+                "100",
+                "",
+                "1*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1005",
+              0,
+              3,
+              [
+                "$GNRMC",
+                "120000.00",
+                "A",
+                "4700.0000",
+                "N",
+                "01100.0000",
+                "E",
+                "1.0",
+                "90.0",
+                "271026",
+                "",
+                "",
+                "A*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1006",
+              0,
+              3,
+              [
+                "$GNVTG",
+                "90.0",
+                "T",
+                "",
+                "M",
+                "1.0",
+                "N",
+                "1.852",
+                "K",
+                "A*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1007",
+              0,
+              3,
+              [
+                "$GNZDA",
+                "120000.00",
+                "27",
+                "10",
+                "2026",
+                "00",
+                "00*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1008",
+              0,
+              3,
+              [
+                "$GNGRS",
+                "120000.00",
+                "1",
+                "0.0",
+                "-0.1",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "1",
+                "1*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1009",
+              0,
+              3,
+              [
+                "$GNGST",
+                "120000.00",
+                "0.0",
+                "1.0",
+                "0.5",
+                "90.0",
+                "0.8",
+                "0.9",
+                "1.2*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1010",
+              0,
+              3,
+              [
+                "$GNGNS",
+                "120000.00",
+                "4700.0000",
+                "N",
+                "01100.0000",
+                "E",
+                "AA",
+                "08",
+                "0.9",
+                "123.4",
+                "47.0",
+                "",
+                "",
+                "V*00\r\n"
+              ],
+              null
+            ],
+            [
+              "1011",
+              0,
+              1,
+              [
+                "$PUNKNOWN",
+                "empty",
+                "",
+                "zero",
+                "0",
+                "partial"
+              ],
+              null
+            ]
+          ],
+          "root_source_chunk": null,
+          "altitude_source_chunk": null,
+          "quality_source_chunk": null
+        }
+      },
+      "timestamp": "2026-10-27T12:00:00.000Z",
+      "latitude": null,
+      "longitude": null,
+      "satellites": null,
+      "hdop": null,
+      "altitude_m": null,
+      "speed_mps": null,
+      "course_deg": null
+    },
+    {
+      "capture_profile": "gnss-raw-v1",
+      "capture_uptime_ms": "1012",
+      "telemetry": {
+        "tracker_voltage": 0,
+        "gnss": {
+          "version": 1,
+          "session": "17",
+          "captured_at_ms": "1012",
+          "capture_utc_ms": "1793102400000",
+          "lost_bytes": "0",
+          "lost_messages": "0",
+          "manual_contact": false,
+          "chunks": [
+            [
+              "1012",
+              0,
+              2,
+              [
+                "",
+                "continued\r\n"
+              ],
+              null
+            ],
+            [
+              "1013",
+              0,
+              3,
+              [
+                "$PBINARY",
+                "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+",
+                "-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff",
+                "",
+                "\r\n"
+              ],
+              null
+            ],
+            [
+              "1014",
+              0,
+              3,
+              [
+                "+CGNSSINFO: 3",
+                "09",
+                "05",
+                "00",
+                "00",
+                "3113.330650",
+                "N",
+                "12121.262554",
+                "E",
+                "131117",
+                "091918.00",
+                "-32.9",
+                "1.0",
+                "255.0",
+                "1.1",
+                "0.8",
+                "0.7",
+                "14\r\n"
+              ],
+              {
+                "fix": true,
+                "kind": "CGNSSINFO",
+                "timestamp": "2017-11-13T09:19:18.000Z",
+                "latitude": 31.222177499999997,
+                "longitude": 121.35437590000001,
+                "satellites": 14,
+                "hdop": 0.8,
+                "altitude_m": -32.9,
+                "speed_mps": 0.5144444444444445,
+                "course_deg": 255,
+                "altitude_source_chunk": 2,
+                "quality_source_chunk": 2
+              }
+            ]
+          ],
+          "root_source_chunk": 2,
+          "altitude_source_chunk": 2,
+          "quality_source_chunk": 2
+        },
+        "gnss_fix": true
+      },
+      "timestamp": "2017-11-13T09:19:18.000Z",
+      "latitude": 31.222177499999997,
+      "longitude": 121.35437590000001,
+      "satellites": 14,
+      "hdop": 0.8,
+      "altitude_m": -32.9,
+      "speed_mps": 0.5144444444444445,
+      "course_deg": 255
+    },
+    {
+      "capture_profile": "gnss-raw-v1",
+      "capture_uptime_ms": "1015",
+      "telemetry": {
+        "tracker_voltage": 0,
+        "gnss": {
+          "version": 1,
+          "session": "17",
+          "captured_at_ms": "1015",
+          "capture_utc_ms": "1793102400000",
+          "lost_bytes": "0",
+          "lost_messages": "0",
+          "manual_contact": false,
+          "chunks": [
+            [
+              "1015",
+              0,
+              3,
+              [
+                "+CGNSSINFO: ",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "\r\n"
+              ],
+              {
+                "fix": false,
+                "kind": "CGNSSINFO",
+                "timestamp": null,
+                "latitude": null,
+                "longitude": null,
+                "satellites": null,
+                "hdop": null,
+                "altitude_m": null,
+                "speed_mps": null,
+                "course_deg": null,
+                "altitude_source_chunk": null,
+                "quality_source_chunk": null
+              }
+            ],
+            [
+              "1016",
+              0,
+              3,
+              [
+                "+CGPSINFO: ",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "\r\n"
+              ],
+              null
+            ],
+            [
+              "1017",
+              0,
+              3,
+              [
+                "PRODUCT: synthetic-gnss\r\n"
+              ],
+              null
+            ],
+            [
+              "1018",
+              0,
+              3,
+              [
+                "+AGPS: example-status\r\n"
+              ],
+              null
+            ],
+            [
+              "1019",
+              0,
+              1,
+              [
+                "$PINCOMPLETE",
+                "",
+                ""
+              ],
+              null
+            ]
+          ],
+          "root_source_chunk": 0,
+          "altitude_source_chunk": null,
+          "quality_source_chunk": null
+        },
+        "gnss_fix": false
+      },
+      "timestamp": "2026-10-27T12:00:00.000Z",
+      "latitude": null,
+      "longitude": null,
+      "satellites": null,
+      "hdop": null,
+      "altitude_m": null,
+      "speed_mps": null,
+      "course_deg": null
+    }
+  ]
+}

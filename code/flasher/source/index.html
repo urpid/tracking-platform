@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <title>TrackingPlatform · USB Flasher</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/vendor/spark-md5-3.0.2.js"></script>
+  <script defer src="assets/vendor/esptool-js-0.7.1.js"></script>
+  <script defer src="src/flasher.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">↗</span> TrackingPlatform <span class="brand-sub">/ Flasher 0.2.0</span></div>
+    <div class="topbar-actions">
+      <a id="back-link" class="topbar-link" href="../../" hidden data-i18n="backToPlatform">Back to platform</a>
+      <label class="lang-switch">
+        <span class="sr-only" data-i18n="languageLabel">Language</span>
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1><span data-i18n="heading">Flash firmware</span><span class="accent">.</span></h1>
+      <p data-i18n="subtitle">For H707 trackers with ESP32-S3 and 16 MB flash.</p>
+    </div>
+    <div class="workspace">
+      <section class="panel panel-row" aria-labelledby="file-title">
+        <div class="panel-head">
+          <span class="icon-tile" aria-hidden="true"><i class="file-icon"></i></span>
+          <div>
+            <h2 id="file-title" data-i18n="fileTitle">Firmware file</h2>
+            <p id="file-info" role="status" data-i18n="fileIdle">Select a local .gtfw file.</p>
+          </div>
+        </div>
+        <label class="button secondary file-picker">
+          <span data-i18n="browse">Browse</span>
+          <input id="firmware-file" type="file" accept=".gtfw" aria-label="Browse" aria-describedby="file-info">
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="setup-title">
+        <div class="panel-head">
+          <span class="icon-tile" aria-hidden="true"><i class="setup-icon"></i></span>
+          <div>
+            <h2 id="setup-title" data-i18n="setupTitle">Initial setup</h2>
+            <p data-i18n="setupHelp">Set the administrator PIN and your own access-point Wi-Fi key (00000000 is not allowed). Optionally add a local Wi-Fi network. The language selected above is saved on the tracker.</p>
+          </div>
+        </div>
+        <form id="setup-form" class="setup-form" novalidate>
+          <div class="setup-grid">
+            <div class="field">
+              <label for="setup-pin" data-i18n="pinLabel">Administrator PIN (8–32 digits)</label>
+              <div class="password-entry">
+                <input id="setup-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{8,32}" maxlength="32" autocomplete="new-password" required>
+                <input type="checkbox" class="password-toggle" data-target="setup-pin" data-i18n-aria="showPassword" aria-label="Show password">
+              </div>
+            </div>
+            <div class="field">
+              <label for="setup-pin-confirm" data-i18n="pinConfirmLabel">Repeat administrator PIN</label>
+              <div class="password-entry">
+                <input id="setup-pin-confirm" name="confirm_pin" type="password" inputmode="numeric" pattern="[0-9]{8,32}" maxlength="32" autocomplete="new-password" required>
+                <input type="checkbox" class="password-toggle" data-target="setup-pin-confirm" data-i18n-aria="showPassword" aria-label="Show password">
+              </div>
+            </div>
+            <div class="field">
+              <label for="setup-ap-key" data-i18n="apKeyLabel">Access-point Wi-Fi key (8–63 bytes)</label>
+              <div class="password-entry">
+                <input id="setup-ap-key" name="ap_key" type="password" maxlength="63" autocomplete="new-password" required>
+                <input type="checkbox" class="password-toggle" data-target="setup-ap-key" data-i18n-aria="showPassword" aria-label="Show password">
+              </div>
+            </div>
+            <div class="field">
+              <label for="setup-ap-key-confirm" data-i18n="apKeyConfirmLabel">Repeat access-point Wi-Fi key</label>
+              <div class="password-entry">
+                <input id="setup-ap-key-confirm" name="confirm_ap_key" type="password" maxlength="63" autocomplete="new-password" required>
+                <input type="checkbox" class="password-toggle" data-target="setup-ap-key-confirm" data-i18n-aria="showPassword" aria-label="Show password">
+              </div>
+            </div>
+            <div class="field">
+              <label for="setup-wifi-ssid" data-i18n="wifiSsidLabel">Wi-Fi name (optional)</label>
+              <input id="setup-wifi-ssid" name="wifi_ssid" type="text" maxlength="32" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="setup-wifi-password" data-i18n="wifiPasswordLabel">Wi-Fi password (optional)</label>
+              <div class="password-entry">
+                <input id="setup-wifi-password" name="wifi_password" type="password" maxlength="64" autocomplete="new-password">
+                <input type="checkbox" class="password-toggle" data-target="setup-wifi-password" data-i18n-aria="showPassword" aria-label="Show password">
+              </div>
+            </div>
+          </div>
+          <p id="setup-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="usb-title">
+        <div class="panel-row-inner">
+          <div class="panel-head">
+            <span class="icon-tile" aria-hidden="true"><i class="usb-icon"></i></span>
+            <div>
+              <h2 id="usb-title" data-i18n="usbTitle">Write to tracker</h2>
+              <p id="status" role="status" data-i18n="statusScriptMissing">Local JavaScript files must be loaded to flash.</p>
+            </div>
+          </div>
+          <button id="flash" class="button primary" type="button" disabled data-i18n="flashButton">Flash</button>
+        </div>
+        <dl id="install-result" class="result-box" hidden>
+          <div class="result-row">
+            <dt data-i18n="resultApSsidLabel">Access-point SSID</dt>
+            <dd><code id="result-ap-ssid"></code></dd>
+          </div>
+          <div class="result-row">
+            <dt data-i18n="resultApUrlLabel">Access-point portal</dt>
+            <dd><code id="result-ap-url"></code></dd>
+          </div>
+          <div id="result-sta-row" class="result-row" hidden>
+            <dt data-i18n="resultStaUrlLabel">Local Wi-Fi portal</dt>
+            <dd><code id="result-sta-url"></code></dd>
+          </div>
+          <p id="result-sta-note" class="result-note" hidden></p>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

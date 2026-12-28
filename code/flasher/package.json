@@ -1,0 +1,7 @@
+{
+  "name": "tracking-platform-flasher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": { "test": "node --test tests/unit/*.test.mjs", "serve": "python3 -m http.server 8787 --bind 0.0.0.0 --directory source" }
+}
