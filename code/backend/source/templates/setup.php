@@ -74,10 +74,10 @@ $error = is_string($data['error'] ?? null) ? $data['error'] : '';
         <label for="operator_email"><?= $view->text('auth.email_address') ?></label>
         <input id="operator_email" name="operator_email" type="email" value="<?= $view->escape($values['operator_email']) ?>" autocomplete="username" required>
         <label for="operator_password"><?= $view->text('auth.password') ?></label>
-        <input id="operator_password" name="operator_password" type="password" value="<?= $view->escape($values['operator_password']) ?>" autocomplete="new-password" minlength="12" required>
-        <p class="field-note"><?= $view->text('setup.between_12_and_1024_characters') ?></p>
+        <input id="operator_password" name="operator_password" type="password" value="<?= $view->escape($values['operator_password']) ?>" autocomplete="new-password" minlength="8" required>
+        <p class="field-note"><?= $view->text('setup.between_8_and_1024_characters') ?></p>
         <label for="operator_password_repeat"><?= $view->text('auth.repeat_password') ?></label>
-        <input id="operator_password_repeat" name="operator_password_repeat" type="password" value="<?= $view->escape($values['operator_password_repeat']) ?>" autocomplete="new-password" minlength="12" required>
+        <input id="operator_password_repeat" name="operator_password_repeat" type="password" value="<?= $view->escape($values['operator_password_repeat']) ?>" autocomplete="new-password" minlength="8" required>
         <input type="hidden" name="terms_version" value="<?= $view->escape($data['terms_version']) ?>">
         <input type="hidden" name="privacy_version" value="<?= $view->escape($data['privacy_version']) ?>">
         <label class="checkbox-row"><input type="checkbox" name="terms_accepted" value="1"<?= $values['terms_accepted'] === '1' ? ' checked' : '' ?> required> <span><?= $view->text('auth.legal_terms_prefix') ?><a href="<?= $view->escape($data['terms_url']) ?>" target="_blank" rel="noopener"><?= $view->text('auth.legal_terms_link_label') ?></a><?= $view->text('auth.legal_terms_suffix') . $view->escape($data['terms_version']) . '.' ?></span></label>

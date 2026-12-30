@@ -54,12 +54,16 @@ final class SetupControllerTest extends TestCase
         self::assertStringContainsString('<script src="assets/setup-form.js?v=1" defer></script>', $body);
         self::assertStringContainsString('name="terms_accepted" value="1"', $body);
         self::assertStringContainsString('name="privacy_accepted" value="1"', $body);
+        self::assertStringContainsString('minlength="8"', $body);
+        self::assertStringContainsString('Mindestens 8 und höchstens 1024 Zeichen.', $body);
         self::assertStringContainsString('de%2Fagb', $body);
         self::assertStringContainsString('de%2Fdatenschutz', $body);
 
         $english = $this->controller('en')->show(new Request('GET', 'installer', headers: ['host' => 'tp.justweird.one'], scriptPath: '/tracking-test/index.php'));
         self::assertSame(200, $english->status);
-        self::assertStringContainsString('<br>Development: debug log level', $this->body($english));
+        $englishBody = $this->body($english);
+        self::assertStringContainsString('<br>Development: debug log level', $englishBody);
+        self::assertStringContainsString('Between 8 and 1024 characters.', $englishBody);
     }
 
     public function testLegalDocumentsRenderPreInstallWithBackToSetupLink(): void
@@ -226,8 +230,8 @@ final class SetupControllerTest extends TestCase
                 return [$input, 'setup_operator_email'];
             },
             static function (array $input): array {
-                $input['operator_password'] = 'short';
-                $input['operator_password_repeat'] = 'short';
+                $input['operator_password'] = '1234567';
+                $input['operator_password_repeat'] = '1234567';
                 return [$input, 'setup_operator_password'];
             },
             static function (array $input): array {

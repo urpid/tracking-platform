@@ -98,7 +98,7 @@ final class SetupService
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 320) {
             throw new HttpException(422, 'setup_operator_email');
         }
-        if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 12 || mb_strlen($password, 'UTF-8') > 1024) {
+        if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 8 || mb_strlen($password, 'UTF-8') > 1024) {
             throw new HttpException(422, 'setup_operator_password');
         }
         if ($password !== ($input['operator_password_repeat'] ?? '')) {

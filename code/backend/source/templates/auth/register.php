@@ -31,9 +31,9 @@ if (PHP_SAPI !== 'cli') {
     <label for="email"><?= $view->text('auth.email_address') ?></label>
     <input id="email" name="email" type="email" autocomplete="email" value="<?= $view->escape($data['values']['email']) ?>" required>
     <label for="password"><?= $view->text('auth.password') ?></label>
-    <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
     <label for="password_confirmation"><?= $view->text('auth.repeat_password') ?></label>
-    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required>
+    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required>
     <label class="checkbox-row"><input type="checkbox" name="terms_accepted" value="1" required> <span><?= $view->text('auth.legal_terms_prefix') ?><a href="<?= $view->escape($data['terms_url']) ?>" target="_blank" rel="noopener"><?= $view->text('auth.legal_terms_link_label') ?></a><?= $view->text('auth.legal_terms_suffix') . $view->escape($data['terms_version']) . '.' ?></span></label>
     <label class="checkbox-row"><input type="checkbox" name="privacy_accepted" value="1" required> <span><?= $view->text('auth.legal_privacy_prefix') ?><a href="<?= $view->escape($data['privacy_url']) ?>" target="_blank" rel="noopener"><?= $view->text('auth.legal_privacy_link_label') ?></a><?= $view->text('auth.legal_privacy_suffix') . $view->escape($data['privacy_version']) . '.' ?></span></label>
     <label aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">

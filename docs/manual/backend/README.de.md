@@ -16,7 +16,7 @@ Selbst gehostetes Backend der **JustWeird Tracking Platform** für handelsüblic
 2. Die URL des Webverzeichnisses im Browser öffnen — der Installer startet automatisch.
 3. **Installation** ausfüllen: Umgebung (`Produktion` oder `Entwicklung`), öffentliche Basis-URL (ohne `index.php`) und Absender-E-Mail.
 4. **Datenbank** eintragen: Server (aus der Basis-URL vorbelegt), Port (`3306`), Datenbankname, Benutzer, Passwort, Tabellenpräfix (`tp_`) und optional *„Tabellen falls vorhanden löschen“*.
-5. **Erstes Betreiberkonto** anlegen (Passwort mindestens 12 Zeichen), AGB und Datenschutz bestätigen und absenden. Der Installer sperrt sich danach automatisch.
+5. **Erstes Betreiberkonto** anlegen (Passwort mindestens 8 Zeichen), AGB und Datenschutz bestätigen und absenden. Der Installer sperrt sich danach automatisch.
 
 ## Cronjob (Track-Ableitung & Bereinigung)
 

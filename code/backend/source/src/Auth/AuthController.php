@@ -768,7 +768,7 @@ final class AuthController
         return match ($reason) {
             'email_exists' => $this->text($locale, 'auth.this_email_address_is_already_registered'),
             'email', 'email_unavailable' => $this->text($locale, 'auth.please_check_the_email_address'),
-            'password_length' => $this->text($locale, 'auth.the_password_must_contain_12_to_1024_characters'),
+            'password_length' => $this->text($locale, 'auth.the_password_must_contain_8_to_1024_characters'),
             'password_confirmation' => $this->text($locale, 'auth.the_two_passwords_do_not_match'),
             'legal_version' => $this->text($locale, 'auth.please_accept_the_currently_published_legal_documents'),
             'legal_consent' => $this->text($locale, 'auth.please_accept_both_legal_documents'),

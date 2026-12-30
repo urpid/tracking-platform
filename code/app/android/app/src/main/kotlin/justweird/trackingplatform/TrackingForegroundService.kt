@@ -144,7 +144,7 @@ class TrackingForegroundService : Service() {
         mainHandler.removeCallbacksAndMessages(null)
         currentScheduledUploadIntervalMs = -1L
         unregisterLocationUpdates()
-        cellularSignalMonitor.stop()
+        cellularSignalMonitor.shutdown()
         ioExecutor.shutdownNow()
         TrackingStatusBus.update { it.copy(isRunning = false) }
         super.onDestroy()
@@ -154,6 +154,9 @@ class TrackingForegroundService : Service() {
         val config = configStore.loadConfig()
         val token = configStore.loadToken()
         if (config == null || token.isNullOrBlank()) {
+            if (hasLocationPermission(this)) {
+                promoteToForeground(buildStatusNotification(0))
+            }
             stopSelfCleanly(disablePersistence = true, error = "missing_configuration")
             return
         }
@@ -178,7 +181,10 @@ class TrackingForegroundService : Service() {
         }
 
         cancelBootPausedNotification(this)
-        promoteToForeground(buildStatusNotification(queueDb.count(config.profileId)))
+        if (!promoteToForeground(buildStatusNotification(queueDb.count(config.profileId)))) {
+            stopSelfCleanly(disablePersistence = false, error = "foreground_service_denied")
+            return
+        }
 
         if (!isLocationRegistered) {
             cellularSignalMonitor.start()
@@ -275,15 +281,22 @@ class TrackingForegroundService : Service() {
         stopSelf()
     }
 
-    private fun promoteToForeground(notification: Notification) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID_ACTIVE,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-            )
-        } else {
-            startForeground(NOTIFICATION_ID_ACTIVE, notification)
+    private fun promoteToForeground(notification: Notification): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIFICATION_ID_ACTIVE,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+                )
+            } else {
+                startForeground(NOTIFICATION_ID_ACTIVE, notification)
+            }
+            true
+        } catch (_: Exception) {
+            false
+        } catch (_: LinkageError) {
+            false
         }
     }
 
@@ -790,8 +803,12 @@ class TrackingForegroundService : Service() {
 
     private fun updateNotification() {
         val config = activeConfig ?: return
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(NOTIFICATION_ID_ACTIVE, buildStatusNotification(queueDb.count(config.profileId)))
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(NOTIFICATION_ID_ACTIVE, buildStatusNotification(queueDb.count(config.profileId)))
+        } catch (_: Exception) {
+            // Ignorieren, falls das System die Benachrichtigung vorübergehend ablehnt
+        }
     }
 
     private fun buildStatusNotification(queuedCount: Int): Notification {

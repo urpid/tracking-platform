@@ -97,12 +97,16 @@ class TrackingPlatformChannel(
             return
         }
         val store = TrackingConfigStore(activity)
-        store.saveConfig(config, token)
-
-        val intent = Intent(activity, TrackingForegroundService::class.java).apply {
-            action = TrackingForegroundService.ACTION_START
+        try {
+            store.saveConfig(config, token)
+            val intent = Intent(activity, TrackingForegroundService::class.java).apply {
+                action = TrackingForegroundService.ACTION_START
+            }
+            ContextCompat.startForegroundService(activity, intent)
+        } catch (e: Exception) {
+            result.error("START_FAILED", e.message ?: "Tracking konnte nicht gestartet werden.", null)
+            return
         }
-        ContextCompat.startForegroundService(activity, intent)
         TrackingStatusBus.update {
             it.copy(
                 isRunning = true,

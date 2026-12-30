@@ -38,8 +38,8 @@ if (PHP_SAPI !== 'cli') {
     <form method="post" action="<?= $view->escape($data['action']) ?>">
         <input type="hidden" name="csrf_token" value="<?= $view->escape($data['csrf']) ?>"><input type="hidden" name="action" value="password_change">
         <label for="account-current-password"><?= $view->text('auth.current_password') ?></label><input id="account-current-password" name="current_password" type="password" autocomplete="current-password" required>
-        <label for="password"><?= $view->text('auth.new_password') ?></label><input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
-        <label for="password_confirmation"><?= $view->text('auth.repeat_new_password') ?></label><input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" required>
+        <label for="password"><?= $view->text('auth.new_password') ?></label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        <label for="password_confirmation"><?= $view->text('auth.repeat_new_password') ?></label><input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" required>
         <button class="button" type="submit"><?= $view->text('auth.change_password') ?></button>
     </form>
 </section>

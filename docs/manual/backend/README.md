@@ -16,7 +16,7 @@ Self-hosted backend of the **JustWeird Tracking Platform** for standard shared w
 2. Open the URL of the web directory in your browser — the installer starts automatically.
 3. Fill in **Installation**: environment (`Production` or `Development`), public base URL (without `index.php`), and sender email address.
 4. Fill in **Database**: server (prefilled from the base URL), port (`3306`), database name, user, password, table prefix (`tp_`), and optionally *“Drop existing tables if present”*.
-5. Create the **first operator account** (password at least 12 characters), accept the terms and privacy notice, and submit. The installer locks itself automatically afterward.
+5. Create the **first operator account** (password at least 8 characters), accept the terms and privacy notice, and submit. The installer locks itself automatically afterward.
 
 ## Cron Job (Track Derivation & Cleanup)
 

@@ -489,6 +489,25 @@ final class AccountServiceTest extends TestCase
         self::assertSame('pending_verification', $result['status']);
     }
 
+    public function testRegisterEnforcesMinimumPasswordLengthOfEightCharacters(): void
+    {
+        $store = new InMemoryAccountStore();
+        $service = $this->service($store, new RecordingMailer());
+        $renderedAt = $this->time('2026-10-15 11:59:56.000');
+
+        try {
+            $service->register('short-pass@example.test', '1234567', '1234567', 'terms-v1', 'privacy-v1', 'de', 'registration', '192.0.2.40', $renderedAt);
+            self::fail('A 7-character password must be rejected.');
+        } catch (\TrackingPlatform\Auth\AuthException $exception) {
+            self::assertSame('password_length', $exception->reason);
+        } finally {
+            self::assertSame([], $store->users);
+        }
+
+        $result = $service->register('exact-eight@example.test', '12345678', '12345678', 'terms-v1', 'privacy-v1', 'de', 'registration', '192.0.2.41', $renderedAt);
+        self::assertSame('pending_verification', $result['status']);
+    }
+
     public function testResetImmediatelyAfterLoginTransactionAlsoRevokesThatLoginSession(): void
     {
         $store = new InMemoryAccountStore();

@@ -59,7 +59,7 @@ final class BrowserErrorCatalog
             'setup_config_database_prefix' => $view->text('errors.the_table_prefix_is_invalid_use_1_to_16_lowercase'),
             'setup_config_mail_address' => $view->text('errors.the_sender_address_is_invalid_enter_a_valid_email_address'),
             'setup_operator_email' => $view->text('errors.the_operator_email_address_is_invalid'),
-            'setup_operator_password' => $view->text('errors.the_operator_password_must_contain_12_to_1024_characters'),
+            'setup_operator_password' => $view->text('errors.the_operator_password_must_contain_8_to_1024_characters'),
             'setup_operator_password_confirmation' => $view->text('errors.the_two_operator_passwords_do_not_match'),
             'setup_legal_consent' => $view->text('auth.please_accept_both_legal_documents'),
             'setup_legal_version' => $view->text('auth.please_accept_the_currently_published_legal_documents'),

@@ -32,6 +32,8 @@ final class BrowserErrorCatalogTest extends TestCase
         self::assertStringContainsString('Database access', BrowserErrorCatalog::message($en, 'setup_database_access_denied'));
         self::assertStringContainsString('Basis-URL', BrowserErrorCatalog::message($de, 'setup_config_base_url'));
         self::assertStringContainsString('base URL', BrowserErrorCatalog::message($en, 'setup_config_base_url'));
+        self::assertStringContainsString('8 bis 1024', BrowserErrorCatalog::message($de, 'setup_operator_password'));
+        self::assertStringContainsString('8 to 1024', BrowserErrorCatalog::message($en, 'setup_operator_password'));
         self::assertStringContainsString('Betreiberpasswörter stimmen', BrowserErrorCatalog::message($de, 'setup_operator_password_confirmation'));
         self::assertStringContainsString('passwords do not match', BrowserErrorCatalog::message($en, 'setup_operator_password_confirmation'));
         self::assertStringContainsString('GTAP-v1-Header', BrowserErrorCatalog::message($de, 'apn_package_header'));

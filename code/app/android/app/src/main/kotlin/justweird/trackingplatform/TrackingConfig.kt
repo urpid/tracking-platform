@@ -241,16 +241,36 @@ class TrackingConfigStore(context: Context) {
     }
 
     private fun saveEncryptedToken(token: String) {
-        val key = getOrCreateKey()
+        val encryptedPair = try {
+            encryptTokenWithKey(token, getOrCreateKey())
+        } catch (_: Exception) {
+            deleteKeySafely()
+            encryptTokenWithKey(token, getOrCreateKey())
+        }
+        prefs.edit()
+            .putString(KEY_TOKEN_IV, encryptedPair.first)
+            .putString(KEY_TOKEN_CIPHERTEXT, encryptedPair.second)
+            .apply()
+    }
+
+    private fun encryptTokenWithKey(token: String, key: SecretKey): Pair<String, String> {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key)
         val encrypted = cipher.doFinal(token.toByteArray(Charsets.UTF_8))
         val ivB64 = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
         val cipherB64 = Base64.encodeToString(encrypted, Base64.NO_WRAP)
-        prefs.edit()
-            .putString(KEY_TOKEN_IV, ivB64)
-            .putString(KEY_TOKEN_CIPHERTEXT, cipherB64)
-            .apply()
+        return ivB64 to cipherB64
+    }
+
+    private fun deleteKeySafely() {
+        try {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            if (keyStore.containsAlias(KEY_ALIAS)) {
+                keyStore.deleteEntry(KEY_ALIAS)
+            }
+        } catch (_: Exception) {
+            // Ignorieren; anschließende Neuerzeugung versucht den normalen Weg
+        }
     }
 
     private fun getOrCreateKey(): SecretKey {

@@ -541,7 +541,7 @@ final class AccountService
 
     private function assertPassword(string $password, string $confirmation): void
     {
-        if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 12 || mb_strlen($password, 'UTF-8') > 1024) {
+        if (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 8 || mb_strlen($password, 'UTF-8') > 1024) {
             throw new AuthException('password_length');
         }
         if (!hash_equals($password, $confirmation)) {

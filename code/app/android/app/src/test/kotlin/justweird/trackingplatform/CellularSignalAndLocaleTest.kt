@@ -16,6 +16,17 @@ class CellularSignalAndLocaleTest {
     }
 
     @Test
+    fun callbackApiModeForSdkSelectsSafeOverloadPerApiLevel() {
+        assertEquals(CellularSignalReader.CallbackApiMode.NONE, CellularSignalReader.callbackApiModeForSdk(24))
+        assertEquals(CellularSignalReader.CallbackApiMode.NONE, CellularSignalReader.callbackApiModeForSdk(29))
+        assertEquals(CellularSignalReader.CallbackApiMode.NONE, CellularSignalReader.callbackApiModeForSdk(30))
+        assertEquals(CellularSignalReader.CallbackApiMode.API_31_TWO_ARG, CellularSignalReader.callbackApiModeForSdk(31))
+        assertEquals(CellularSignalReader.CallbackApiMode.API_31_TWO_ARG, CellularSignalReader.callbackApiModeForSdk(32))
+        assertEquals(CellularSignalReader.CallbackApiMode.API_33_NO_LOCATION, CellularSignalReader.callbackApiModeForSdk(33))
+        assertEquals(CellularSignalReader.CallbackApiMode.API_33_NO_LOCATION, CellularSignalReader.callbackApiModeForSdk(36))
+    }
+
+    @Test
     fun resolveIsGermanFollowsPreferenceAndLocaleListWithEnglishFallback() {
         assertTrue(NativeNotificationStrings.resolveIsGerman("de", listOf("en", "fr")))
         assertFalse(NativeNotificationStrings.resolveIsGerman("en", listOf("de", "at")))

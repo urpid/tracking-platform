@@ -25,9 +25,9 @@ if (PHP_SAPI !== 'cli') {
     <input type="hidden" name="token" value="" data-fragment-token>
     <?php if ($data['action_kind'] === 'reset'): ?>
         <label for="password"><?= $view->text('auth.new_password') ?></label>
-        <input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+        <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
         <label for="password_confirmation"><?= $view->text('auth.repeat_password') ?></label>
-        <input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" required>
+        <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" required>
     <?php endif; ?>
     <button class="button" type="submit"><?= $view->text('common.confirm') ?></button>
     <p class="field-note" data-fragment-error hidden><?= $view->text('auth.the_link_token_could_not_be_read_from_the_address') ?></p>
