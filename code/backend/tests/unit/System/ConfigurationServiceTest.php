@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use TrackingPlatform\Auth\AccessPolicy;
 use TrackingPlatform\Auth\AccessRepository;
 use TrackingPlatform\Shared\Config\RuntimeConfigLoader;
+use TrackingPlatform\Shared\Legal\LegalDocumentLoader;
 use TrackingPlatform\Shared\Storage\ProtectedFileStore;
 use TrackingPlatform\System\ConfigurationException;
 use TrackingPlatform\System\ConfigurationService;
@@ -30,10 +31,17 @@ final class ConfigurationServiceTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->directory . '/*') ?: [] as $file) {
-            unlink($file);
+        if (is_dir($this->directory)) {
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($this->directory, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($files as $file) {
+                /** @var \SplFileInfo $file */
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+            rmdir($this->directory);
         }
-        rmdir($this->directory);
     }
 
     public function testCurrentReturnsDaysAndMailValues(): void
@@ -267,6 +275,81 @@ final class ConfigurationServiceTest extends TestCase
         } catch (ConfigurationException $exception) {
             self::assertSame('mail_name', $exception->reason);
         }
+    }
+
+    public function testCurrentLegalReturnsDefaultsAndRequiresOperator(): void
+    {
+        $legal = $this->service->currentLegal(7);
+        self::assertSame('v1', $legal['terms_version']);
+        self::assertSame('v1', $legal['privacy_version']);
+        self::assertNotSame('', $legal['terms_de']);
+        self::assertNotSame('', $legal['privacy_en']);
+        self::assertSame('', $legal['imprint_de']);
+        self::assertFalse($legal['has_imprint']);
+
+        try {
+            $this->service->currentLegal(42);
+            self::fail('Expected ConfigurationException');
+        } catch (ConfigurationException $exception) {
+            self::assertSame('not_operator', $exception->reason);
+        }
+    }
+
+    public function testUpdateLegalWritesVersionedFilesArchivesOldVersionAndUpdatesRuntime(): void
+    {
+        $this->service->updateLegal(
+            7,
+            'v1',
+            'v1',
+            '## AGB v1',
+            '## Terms v1',
+            '## Datenschutz v1',
+            '## Privacy v1',
+            "## Anbieter\n\nBeispiel GmbH\nWeg 1",
+            '',
+        );
+        $this->service->updateLegal(
+            7,
+            'v2',
+            'v2',
+            '## AGB v2',
+            '## Terms v2',
+            '## Datenschutz v2',
+            '## Privacy v2',
+            '',
+            '',
+        );
+
+        $config = (new RuntimeConfigLoader())->load($this->directory . '/runtime.php');
+        self::assertSame('v2', $config->legal->termsVersion);
+        self::assertSame('v2', $config->legal->privacyVersion);
+        self::assertSame('## AGB v1', LegalDocumentLoader::readEditableMarkdown($this->directory, 'de', 'terms', 'v1'));
+        self::assertSame('## AGB v2', LegalDocumentLoader::readEditableMarkdown($this->directory, 'de', 'terms', 'v2'));
+        self::assertSame('## Privacy v1', LegalDocumentLoader::readEditableMarkdown($this->directory, 'en', 'privacy', 'v1'));
+        self::assertSame('## Privacy v2', LegalDocumentLoader::readEditableMarkdown($this->directory, 'en', 'privacy', 'v2'));
+        self::assertFalse(LegalDocumentLoader::hasImprint($this->directory));
+        self::assertStringContainsString('// Lokaler Kommentar bleibt erhalten.', (string) file_get_contents($this->directory . '/runtime.php'));
+    }
+
+    public function testUpdateLegalValidatesVersionsContentAndSize(): void
+    {
+        $before = file_get_contents($this->directory . '/runtime.php');
+        foreach ([
+            ['../bad', 'v1', 'a', 'b', 'c', 'd', 'legal_terms_version'],
+            ['v1', 'bad version', 'a', 'b', 'c', 'd', 'legal_privacy_version'],
+            ['v1', 'v1', '   ', 'b', 'c', 'd', 'legal_terms_empty'],
+            ['v1', 'v1', 'a', 'b', 'c', '', 'legal_privacy_empty'],
+            ['v1', 'v1', "a\0b", 'b', 'c', 'd', 'legal_document_invalid'],
+            ['v1', 'v1', str_repeat('a', LegalDocumentLoader::MAX_DOCUMENT_BYTES + 1), 'b', 'c', 'd', 'legal_document_too_large'],
+        ] as [$tv, $pv, $td, $te, $pd, $pe, $expected]) {
+            try {
+                $this->service->updateLegal(7, $tv, $pv, $td, $te, $pd, $pe, '', '');
+                self::fail('Expected ConfigurationException: ' . $expected);
+            } catch (ConfigurationException $exception) {
+                self::assertSame($expected, $exception->reason);
+            }
+        }
+        self::assertSame($before, file_get_contents($this->directory . '/runtime.php'));
     }
 
     private function validSource(): string

@@ -69,7 +69,7 @@ final class LocalRelease
         $this->component = $component;
         $this->version = $version;
         $this->commit = $commit;
-        $this->tag = $component . '-v' . $version;
+        $this->tag = $component . '-' . $target . '-v' . $version;
         $this->sourceTime = gmdate('Y-m-d\TH:i:s.000\Z', (int) $epoch);
         $this->prerelease = isset($versionParts[4]) && $versionParts[4] !== '';
         $this->assertDirectory($root . '/releases');

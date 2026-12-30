@@ -28,6 +28,7 @@ use TrackingPlatform\Shared\Database\SchemaMigrationsRepository;
 use TrackingPlatform\Shared\Database\SqlScriptParser;
 use TrackingPlatform\Shared\Http\Request;
 use TrackingPlatform\Shared\Http\Router;
+use TrackingPlatform\Shared\Legal\LegalDocumentLoader;
 use TrackingPlatform\Shared\Security\RateLimiter;
 use TrackingPlatform\Shared\Security\TokenService;
 use TrackingPlatform\Shared\Storage\ProtectedFileStore;
@@ -230,6 +231,12 @@ final class AuthControllerHttpTest extends DatabaseTestCase
             self::assertStringContainsString($version, $legalPage->body);
             self::assertStringContainsString($switchTarget, $legalPage->body);
         }
+        self::assertStringContainsString('site-footer-links', $response->body);
+        self::assertStringContainsString('de%2Fdatenschutz', $response->body);
+        self::assertStringContainsString('de%2Fagb', $response->body);
+        self::assertStringNotContainsString('de%2Fimpressum', $response->body);
+        self::assertSame(404, $this->router()->dispatch(new Request('GET', 'de/impressum', query: ['route' => 'de/impressum']))->status);
+        self::assertSame(404, $this->router()->dispatch(new Request('GET', 'en/imprint', query: ['route' => 'en/imprint']))->status);
         $cookies = implode(';', (array) $response->headers['Set-Cookie']);
         self::assertStringContainsString('tracking_form_csrf=', $cookies);
         self::assertStringContainsString('Path=/tracking/', $cookies);
@@ -745,7 +752,60 @@ final class AuthControllerHttpTest extends DatabaseTestCase
         return $statement->fetchColumn();
     }
 
-    private function router(?RecordingHttpMailer $mailer = null, ?DateTimeImmutable $now = null, ?SessionConfig $sessionConfiguration = null, bool $maintenance = false): Router
+    public function testConfiguredImprintAndVersionedTermsRenderSafelyWithFooterLinks(): void
+    {
+        $serverDirectory = sys_get_temp_dir() . '/tracking-auth-legal-' . bin2hex(random_bytes(8));
+        $templatesSource = dirname(__DIR__, 3) . '/source/templates';
+        $templatesTarget = $serverDirectory . '/templates';
+        mkdir($serverDirectory . '/config', 0700, true);
+        mkdir($templatesTarget, 0700, true);
+        $copyIterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($templatesSource, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST,
+        );
+        foreach ($copyIterator as $item) {
+            /** @var \SplFileInfo $item */
+            $relative = substr($item->getPathname(), strlen($templatesSource) + 1);
+            $destination = $templatesTarget . '/' . $relative;
+            $item->isDir() ? mkdir($destination, 0700, true) : copy($item->getPathname(), $destination);
+        }
+        try {
+            LegalDocumentLoader::saveDocument($serverDirectory . '/config', 'de', 'imprint', "## Anbieter\n\nMax Beispiel\nMusterweg 2\n<script>alert(1)</script>");
+            LegalDocumentLoader::saveDocument($serverDirectory . '/config', 'de', 'terms', "## Eigene AGB\n\nSpezialtext v1", 'terms-v1');
+
+            $router = $this->router(templateDirectory: $templatesTarget);
+            $imprintDe = $router->dispatch(new Request('GET', 'de/impressum', query: ['route' => 'de/impressum']));
+            self::assertSame(200, $imprintDe->status);
+            self::assertStringContainsString('en%2Fimprint', $imprintDe->body);
+            self::assertStringContainsString('Max Beispiel<br>', $imprintDe->body);
+            self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $imprintDe->body);
+            self::assertStringNotContainsString('<script>alert(1)</script>', $imprintDe->body);
+            self::assertStringContainsString('de%2Fimpressum', $imprintDe->body);
+            self::assertStringContainsString('de%2Fdatenschutz', $imprintDe->body);
+            self::assertStringContainsString('de%2Fagb', $imprintDe->body);
+
+            $imprintEn = $router->dispatch(new Request('GET', 'en/imprint', query: ['route' => 'en/imprint']));
+            self::assertSame(200, $imprintEn->status);
+            self::assertStringContainsString('de%2Fimpressum', $imprintEn->body);
+            self::assertStringContainsString('Max Beispiel<br>', $imprintEn->body);
+
+            $termsDe = $router->dispatch(new Request('GET', 'de/agb', query: ['route' => 'de/agb']));
+            self::assertSame(200, $termsDe->status);
+            self::assertStringContainsString('Spezialtext v1', $termsDe->body);
+        } finally {
+            $removeIterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($serverDirectory, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($removeIterator as $item) {
+                /** @var \SplFileInfo $item */
+                $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+            }
+            rmdir($serverDirectory);
+        }
+    }
+
+    private function router(?RecordingHttpMailer $mailer = null, ?DateTimeImmutable $now = null, ?SessionConfig $sessionConfiguration = null, bool $maintenance = false, ?string $templateDirectory = null): Router
     {
         $clock = new FrozenClock($now ?? $this->time('2026-10-15 12:00:00.000'));
         $accounts = new PdoAccountStore($this->pdo, $this->tables);
@@ -780,7 +840,7 @@ final class AuthControllerHttpTest extends DatabaseTestCase
             new ApplicationConfig('test', false, 'https://example.test/tracking', 'UTC', 'de', ['de', 'en']),
             new LegalConfig('terms-v1', 'privacy-v1'),
             $sessionConfiguration,
-            dirname(__DIR__, 3) . '/source/templates',
+            $templateDirectory ?? dirname(__DIR__, 3) . '/source/templates',
             $clock,
             $maintenance,
         );

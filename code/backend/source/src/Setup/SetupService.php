@@ -25,6 +25,7 @@ use TrackingPlatform\Shared\Database\ProtectedMigrationSourceReader;
 use TrackingPlatform\Shared\Database\TableNameResolver;
 use TrackingPlatform\Shared\Http\HttpException;
 use TrackingPlatform\Shared\Id\PublicIdGenerator;
+use TrackingPlatform\Shared\Legal\LegalDocumentLoader;
 use TrackingPlatform\Shared\Storage\ProtectedFileStore;
 use TrackingPlatform\System\BackendUpdateHistory;
 use TrackingPlatform\System\BackendUpdatePackage;
@@ -216,6 +217,11 @@ final class SetupService
             }
             if ($this->isInstalled()) {
                 throw new HttpException(403, 'setup_locked');
+            }
+            try {
+                LegalDocumentLoader::seedDefaults($configDirectory, $config->legal->termsVersion, $config->legal->privacyVersion);
+            } catch (\Throwable) {
+                throw new HttpException(500, 'setup_configuration');
             }
             if (!@rename($pendingPath, $configDirectory . '/runtime.php')) {
                 throw new HttpException(500, 'setup_configuration');

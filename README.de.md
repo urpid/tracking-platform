@@ -1,10 +1,10 @@
 # JustWeird Tracking Platform
 
-[English](README.md) · **Deutsch**
+[English](README.md) · **Deutsch** · **Gehostete Plattform:** [tp.justweird.one](https://tp.justweird.one)
 
 ![Track-Ansicht im Backend](screenshot-tracks.png)
 
-Mit dem selbst gehosteten Backend verwaltest du Tracker und zeigst aufgezeichnete Fahrten auf einer Karte an. Der USB-Flasher installiert die offizielle Firmware auf einem H707. Die mobile App (Android ab Android 7.0 / API 24; iOS vorbereitet) verbindet dein Smartphone als GPS-Tracker und Web-Oberfläche mit deinem eigenen Backend.
+Verwalte GPS-Tracker und zeige aufgezeichnete Fahrten auf einer Karte an — entweder über die optionale gehostete Plattform unter [https://tp.justweird.one](https://tp.justweird.one) (derzeit noch in der Entwicklungs-/Testphase) oder mit deinem selbst gehosteten Backend. Der USB-Flasher installiert die offizielle Firmware auf einem H707. Die mobile App (Android ab Android 7.0 / API 24; iOS vorbereitet) verbindet dein Smartphone als GPS-Tracker und Web-Oberfläche mit dem von dir konfigurierten Backend.
 
 ## Anleitungen
 
@@ -15,9 +15,9 @@ Mit dem selbst gehosteten Backend verwaltest du Tracker und zeigst aufgezeichnet
 
 ## Installation
 
-- **Backend:** Lade das Backend-Vollpaket aus den Releases herunter und entpacke es in das Webverzeichnis. Öffne die URL des Webverzeichnisses im Browser (der Installer startet automatisch) und richte Datenbank, Tabellenpräfix und Betreiberkonto ein. Ein vorhandenes Backend lässt sich im Betreiberbereich unter **Systemupdate** mit dem Update-ZIP für seine installierte Ausgangsversion aktualisieren.
+- **Backend:** Du kannst direkt die gehostete Instanz unter [https://tp.justweird.one](https://tp.justweird.one) nutzen oder selbst hosten: Lade das Backend-Vollpaket aus den Releases herunter und entpacke es in das Webverzeichnis. Öffne die URL des Webverzeichnisses im Browser (der Installer startet automatisch) und richte Datenbank, Tabellenpräfix und Betreiberkonto ein. Ein vorhandenes Backend lässt sich im Betreiberbereich unter **Systemupdate** mit dem Update-ZIP für seine installierte Ausgangsversion aktualisieren.
 - **USB-Flasher:** Der Link **USB-Flasher** in der Kopfzeile öffnet den Flasher. Wähle die passende `.gtfw` aus dem Tracker-Release. Der bestätigte USB-Werksreset löscht den internen Flash und formatiert die eingelegte SD-Karte. Ein Firmwareupdate über das Geräteportal oder Backend verwendet den OTA-Weg.
-- **Android-App:** Installiere die signierte APK aus den Releases (ab Android 7.0 / API 24). Richte unter **Einstellungen** deine eigene Backend-URL und das zugehörige Device-Token (`dvt_...`) ein. Die App arbeitet nach dem Self-Hosting-Prinzip: Standortdaten werden ausschließlich an dein konfiguriertes Backend gesendet (keine Übermittlung an den App-Autor, keine Werbung, keine Analyse-SDKs).
+- **Android-App:** Installiere die signierte APK aus den Releases (ab Android 7.0 / API 24). Richte deine eigene Backend-URL oder optional die gehostete Plattform ([https://tp.justweird.one](https://tp.justweird.one)) zusammen mit dem zugehörigen Device-Token (`dvt_...`) ein. Standortdaten werden ausschließlich an das von dir konfigurierte Backend gesendet — bei Self-Hosting erfolgt keine Übermittlung an den App-Autor, bei Wahl der gehosteten Plattform ausschließlich an diese Instanz (keine Werbung, keine Analyse-SDKs).
 
 ## Entwicklung
 

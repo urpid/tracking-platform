@@ -743,13 +743,221 @@ void main() {
     );
     expect(urlField.controller?.text, 'https://tp.justweird.one');
 
-    await tester.tap(find.byKey(const Key('generate_token_button')));
-    await tester.pumpAndSettle();
+    final tokenField = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('profile_token_field')),
+        matching: find.byType(TextField),
+      ),
+    );
+    final generatedToken = tokenField.controller?.text ?? '';
+    expect(ServerProfile.isValidTokenFormat(generatedToken), isTrue);
+
+    final copyButton = tester.widget<IconButton>(
+      find.byKey(const Key('copy_token_button')),
+    );
+    expect(copyButton.onPressed, isNotNull);
+    expect(
+      find.text(
+        'Neues Token erzeugt. Tippe auf Speichern, um es zu übernehmen.',
+      ),
+      findsOneWidget,
+    );
+
     await tester.tap(find.byKey(const Key('save_profile_button')));
     await tester.pumpAndSettle();
 
     expect(appState.activeProfile?.serverUrl, 'https://tp.justweird.one');
+    expect(
+      await repo.getToken(appState.activeProfile!.id),
+      generatedToken,
+    );
     expect(find.text('https://tp.justweird.one'), findsOneWidget);
+  });
+
+  testWidgets('Landingpage Option a öffnet Server-Dialog mit leerer URL und automatisch erzeugtem Token', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de', 'DE')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = ProfileRepository(
+      preferences: prefs,
+      tokenStore: _FakeTokenStore(),
+    );
+    final appState = AppState(
+      repository: repo,
+      platform: _FakeTrackerPlatform(),
+    );
+    await appState.initialize();
+
+    await tester.pumpWidget(
+      TrackingPlatformApp(
+        appState: appState,
+        webViewBuilder: (context, profile) => const SizedBox.shrink(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _tapLandingAction(tester, const Key('landing_setup_custom_button'));
+
+    expect(find.byKey(const Key('landing_page')), findsNothing);
+    final urlField = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('profile_url_field')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(urlField.controller?.text, '');
+
+    final tokenField = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('profile_token_field')),
+        matching: find.byType(TextField),
+      ),
+    );
+    final generatedToken = tokenField.controller?.text ?? '';
+    expect(ServerProfile.isValidTokenFormat(generatedToken), isTrue);
+
+    final copyButton = tester.widget<IconButton>(
+      find.byKey(const Key('copy_token_button')),
+    );
+    expect(copyButton.onPressed, isNotNull);
+    expect(
+      find.text(
+        'Neues Token erzeugt. Tippe auf Speichern, um es zu übernehmen.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('profile_url_field')),
+      'https://custom.example.org',
+    );
+    await tester.tap(find.byKey(const Key('save_profile_button')));
+    await tester.pumpAndSettle();
+
+    expect(appState.activeProfile?.serverUrl, 'https://custom.example.org');
+    expect(
+      await repo.getToken(appState.activeProfile!.id),
+      generatedToken,
+    );
+    expect(find.text('https://custom.example.org'), findsOneWidget);
+  });
+
+  testWidgets('Wiederaufruf der Landingpage behält bestehendes Token bei Klick auf Option a', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de', 'DE')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    const existingToken = 'dvt_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcde';
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = ProfileRepository(
+      preferences: prefs,
+      tokenStore: _FakeTokenStore(),
+    );
+    await repo.saveProfile(
+      ServerProfile(id: 'p1', serverUrl: 'https://example.org'),
+      newToken: existingToken,
+    );
+    final appState = AppState(
+      repository: repo,
+      platform: _FakeTrackerPlatform(),
+    );
+    await appState.initialize();
+
+    await tester.pumpWidget(
+      TrackingPlatformApp(
+        appState: appState,
+        webViewBuilder: (context, profile) => const SizedBox.shrink(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Einstellungen'));
+    await tester.pumpAndSettle();
+
+    final openButton = find.byKey(const Key('open_landing_page_button'));
+    await tester.scrollUntilVisible(
+      openButton,
+      200.0,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(openButton);
+    await tester.pumpAndSettle();
+
+    await _tapLandingAction(tester, const Key('landing_setup_custom_button'));
+
+    final tokenField = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('profile_token_field')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(tokenField.controller?.text, existingToken);
+    expect(
+      find.text(
+        'Neues Token erzeugt. Tippe auf Speichern, um es zu übernehmen.',
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Einstellungen zeigt App-Info-Hinweis bei eingeschränkter Akku-Optimierung', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de', 'DE')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = ProfileRepository(
+      preferences: prefs,
+      tokenStore: _FakeTokenStore(),
+    );
+    await repo.saveProfile(
+      ServerProfile(id: 'p1', serverUrl: 'https://example.org'),
+      newToken: 'dvt_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcde',
+    );
+    final platform = _FakeTrackerPlatform()
+      ..currentPerms = const PermissionsStatus(
+        fineLocation: true,
+        coarseLocation: true,
+        backgroundLocation: true,
+        notifications: true,
+        batteryOptimizationIgnored: false,
+        androidSdkInt: 35,
+      );
+    final appState = AppState(
+      repository: repo,
+      platform: platform,
+    );
+    await appState.initialize();
+
+    await tester.pumpWidget(
+      TrackingPlatformApp(
+        appState: appState,
+        webViewBuilder: (context, profile) => const SizedBox.shrink(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Einstellungen'));
+    await tester.pumpAndSettle();
+
+    const hintText = 'Eingeschränkt (App-Info → Akku → Uneingeschränkt)';
+    await tester.scrollUntilVisible(
+      find.text(hintText),
+      200.0,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(hintText), findsOneWidget);
   });
 
   testWidgets('Wiederaufruf der Landingpage aus Einstellungen liegt oberhalb von About und kehrt zurück', (

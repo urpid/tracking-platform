@@ -2,6 +2,6 @@
   "schema": 1,
   "component": "app",
   "platform": "android",
-  "version": "0.0.10",
-  "build_number": 10
+  "version": "0.0.11",
+  "build_number": 11
 }

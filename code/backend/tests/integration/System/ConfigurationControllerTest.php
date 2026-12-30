@@ -21,6 +21,7 @@ use TrackingPlatform\Shared\Database\MigrationRunnerFactory;
 use TrackingPlatform\Shared\Http\HttpException;
 use TrackingPlatform\Shared\Http\Request;
 use TrackingPlatform\Shared\Http\Router;
+use TrackingPlatform\Shared\Legal\LegalDocumentLoader;
 use TrackingPlatform\Shared\Security\TokenService;
 use TrackingPlatform\Shared\Storage\ProtectedFileStore;
 use TrackingPlatform\System\ConfigurationController;
@@ -69,10 +70,17 @@ final class ConfigurationControllerTest extends DatabaseTestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->configDirectory . '/*') ?: [] as $file) {
-            unlink($file);
+        if (is_dir($this->configDirectory)) {
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($this->configDirectory, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($files as $file) {
+                /** @var \SplFileInfo $file */
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+            rmdir($this->configDirectory);
         }
-        rmdir($this->configDirectory);
         parent::tearDown();
     }
 
@@ -266,6 +274,78 @@ final class ConfigurationControllerTest extends DatabaseTestCase
 
         $response = $this->router->dispatch(new Request('GET', 'de/system/einstellungen', cookies: ['configuration_test' => $token]));
         self::assertSame(403, $response->status);
+    }
+
+    public function testOperatorCanSaveLegalDocumentsBumpVersionAndToggleImprint(): void
+    {
+        $operator = $this->operatorUser();
+        $token = $this->sessionToken($operator);
+        $now = $this->clock->now();
+        $this->accounts->addLegalConsent($operator, 'terms', 'v1', 'browser', $now);
+        $this->accounts->addLegalConsent($operator, 'privacy', 'v1', 'browser', $now);
+        self::assertTrue($this->accounts->hasCurrentLegalConsents($operator, 'v1', 'v1'));
+
+        $page = $this->router->dispatch(new Request('GET', 'de/system/einstellungen', cookies: ['configuration_test' => $token]));
+        self::assertSame(200, $page->status);
+        self::assertStringContainsString('name="form_section" value="legal"', $page->body);
+        self::assertSame(6, substr_count($page->body, '<details class="legal-doc-details">'));
+        self::assertStringNotContainsString('<details class="legal-doc-details" open', $page->body);
+        self::assertStringContainsString('name="terms_de"', $page->body);
+        self::assertStringContainsString('name="privacy_en"', $page->body);
+        self::assertStringContainsString('name="imprint_de"', $page->body);
+
+        $invalid = $this->router->dispatch(new Request(
+            'POST',
+            'de/system/einstellungen',
+            form: [
+                'csrf_token' => (new CsrfService())->issue($token),
+                'form_section' => 'legal',
+                'terms_version' => '../invalid',
+                'privacy_version' => 'v1',
+                'terms_de' => '## AGB',
+                'terms_en' => '## Terms',
+                'privacy_de' => '## Datenschutz',
+                'privacy_en' => '## Privacy',
+                'imprint_de' => '',
+                'imprint_en' => '',
+            ],
+            cookies: ['configuration_test' => $token],
+        ));
+        self::assertSame(422, $invalid->status);
+        self::assertSame(6, substr_count($invalid->body, '<details class="legal-doc-details" open>'));
+        self::assertStringContainsString('value="../invalid"', $invalid->body);
+
+        $saved = $this->router->dispatch(new Request(
+            'POST',
+            'de/system/einstellungen',
+            form: [
+                'csrf_token' => (new CsrfService())->issue($token),
+                'form_section' => 'legal',
+                'terms_version' => 'v2',
+                'privacy_version' => 'v2',
+                'terms_de' => "## AGB v2\n\nNeuer Text",
+                'terms_en' => "## Terms v2\n\nNew text",
+                'privacy_de' => "## Datenschutz v2\n\nNeuer Text",
+                'privacy_en' => "## Privacy v2\n\nNew text",
+                'imprint_de' => "Max Beispiel\nMusterweg 1\n12345 Stadt",
+                'imprint_en' => '',
+            ],
+            cookies: ['configuration_test' => $token],
+        ));
+        self::assertSame(303, $saved->status);
+        self::assertStringContainsString('saved=legal', (string) ($saved->headers['Location'] ?? ''));
+
+        $config = (new RuntimeConfigLoader())->load($this->configDirectory . '/runtime.php');
+        self::assertSame('v2', $config->legal->termsVersion);
+        self::assertSame('v2', $config->legal->privacyVersion);
+        self::assertFalse($this->accounts->hasCurrentLegalConsents($operator, $config->legal->termsVersion, $config->legal->privacyVersion));
+        self::assertTrue(LegalDocumentLoader::hasImprint($this->configDirectory));
+        self::assertSame("## AGB v2\n\nNeuer Text", LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'de', 'terms', 'v2'));
+
+        $noticePage = $this->router->dispatch(new Request('GET', 'de/system/einstellungen', query: ['saved' => 'legal'], cookies: ['configuration_test' => $token]));
+        self::assertSame(200, $noticePage->status);
+        self::assertStringContainsString('Rechtstexte gespeichert.', $noticePage->body);
+        self::assertStringContainsString('de%2Fimpressum', $noticePage->body);
     }
 
     private function operatorUser(): int

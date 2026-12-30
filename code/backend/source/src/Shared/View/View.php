@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TrackingPlatform\Shared\View;
 
 use TrackingPlatform\Shared\I18n\Translator;
+use TrackingPlatform\Shared\Legal\LegalDocumentLoader;
 
 if (PHP_SAPI !== 'cli') {
     $scriptFilename = $_SERVER['SCRIPT_FILENAME'] ?? null;
@@ -42,7 +43,30 @@ final class View
      */
     public function page(string $title, string $template, array $data = [], array $layoutData = []): string
     {
-        return $this->render('layout', ['title' => $title, 'content' => $this->render($template, $data), 'navigation' => $layoutData, 'login_page' => $template === 'auth/login']);
+        $configDirectory = dirname($this->directory) . '/config';
+        $footerLinks = [];
+        if (LegalDocumentLoader::hasImprint($configDirectory)) {
+            $footerLinks[] = [
+                'label' => $this->text('common.footer_imprint'),
+                'url' => $this->route($this->locale === 'en' ? 'en/imprint' : 'de/impressum'),
+            ];
+        }
+        $footerLinks[] = [
+            'label' => $this->text('common.footer_privacy'),
+            'url' => $this->route($this->locale === 'en' ? 'en/privacy' : 'de/datenschutz'),
+        ];
+        $footerLinks[] = [
+            'label' => $this->text('common.footer_terms'),
+            'url' => $this->route($this->locale === 'en' ? 'en/terms' : 'de/agb'),
+        ];
+
+        return $this->render('layout', [
+            'title' => $title,
+            'content' => $this->render($template, $data),
+            'navigation' => $layoutData,
+            'footer_links' => $footerLinks,
+            'login_page' => $template === 'auth/login',
+        ]);
     }
 
     public function escape(string $value): string

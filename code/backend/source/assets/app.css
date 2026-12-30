@@ -952,10 +952,87 @@ td .button,
   margin-top: 0.5rem;
 }
 .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1rem;
   text-align: center;
   color: #52697c;
-  padding: 0.8rem 1rem;
+  padding: 0.9rem 1rem 1.2rem;
   font-size: 0.78rem;
+}
+.site-footer-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+}
+.site-footer-links a {
+  color: #3f586b;
+  text-decoration: none;
+}
+.site-footer-links a:hover {
+  text-decoration: underline;
+}
+#legal-settings {
+  margin-top: 1rem;
+}
+#legal-settings h3 {
+  margin: 1.15rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+.legal-doc-details {
+  border: 1px solid var(--border-subtle, #dbe4ec);
+  border-radius: var(--radius-sm);
+  margin: 0.5rem 0;
+  background: #f9fbfc;
+}
+.legal-doc-details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.legal-doc-details > summary::-webkit-details-marker {
+  display: none;
+}
+.legal-doc-details > summary::before {
+  content: "▸";
+  font-size: 0.8rem;
+  flex: 0 0 auto;
+  transition: transform 120ms ease;
+}
+.legal-doc-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.legal-doc-details[open] > summary {
+  border-bottom: 1px solid var(--border-subtle, #dbe4ec);
+}
+.legal-doc-meta {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #52697c;
+}
+.legal-doc-body {
+  padding: 0.7rem 0.85rem;
+}
+#legal-settings form > .button {
+  margin-top: 0.65rem;
+}
+.legal-preview-links {
+  margin: 0.35rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: #52697c;
+}
+.legal-textarea {
+  min-height: 11rem;
+  max-width: 100%;
+  line-height: 1.45;
 }
 .map-panel .map-canvas {
   height: auto;

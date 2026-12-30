@@ -115,6 +115,14 @@ final class UploadLayoutHttpTest extends DatabaseTestCase
         ], $cookie);
         self::assertSame(303, $installed['status']);
         self::assertFileExists($serverRoot . '/config/runtime.php');
+        self::assertFileExists($serverRoot . '/config/legal/terms/v1.de.md.php');
+        self::assertFileExists($serverRoot . '/config/legal/terms/v1.en.md.php');
+        self::assertFileExists($serverRoot . '/config/legal/privacy/v1.de.md.php');
+        self::assertFileExists($serverRoot . '/config/legal/privacy/v1.en.md.php');
+        self::assertSame(404, $this->request('index.php?route=de/impressum')['status']);
+        $directLegal = $this->request('config/legal/terms/v1.de.md.php');
+        self::assertSame(404, $directLegal['status']);
+        self::assertSame('', $directLegal['body']);
         $release = json_decode((string) file_get_contents($serverRoot . '/backend-release.json'), true, 16, JSON_THROW_ON_ERROR);
         $history = (new BackendUpdateHistory($this->pdo, $this->tables))->page(1)['entries'];
         self::assertCount(1, $history);

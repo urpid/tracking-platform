@@ -337,20 +337,14 @@ class TrackingPlatformChannel(
         }
         pendingPermissionResult = result
         try {
-            val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", activity.packageName, null)
+            }
             @Suppress("DEPRECATION")
             activity.startActivityForResult(intent, REQ_BATTERY_OPT)
         } catch (_: Exception) {
-            try {
-                val fallbackIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", activity.packageName, null)
-                }
-                @Suppress("DEPRECATION")
-                activity.startActivityForResult(fallbackIntent, REQ_BATTERY_OPT)
-            } catch (_: Exception) {
-                pendingPermissionResult = null
-                result.success(readPermissionsMap())
-            }
+            pendingPermissionResult = null
+            result.success(readPermissionsMap())
         }
     }
 

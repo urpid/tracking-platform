@@ -51,15 +51,16 @@ final class SetupController
             : new View($this->setup->serverDirectory() . '/templates', $targetLocale);
         $isTerms = $kind === 'terms';
         $versions = $this->setup->legalVersions();
+        $version = $isTerms ? $versions['terms'] : $versions['privacy'];
         $title = $view->text($isTerms ? 'auth.terms_of_use' : 'auth.privacy_policy');
-        $sections = LegalDocumentLoader::loadSections($this->setup->serverDirectory(), $targetLocale, $kind);
+        $sections = LegalDocumentLoader::loadSections($this->setup->serverDirectory(), $targetLocale, $kind, $version);
 
         return Response::html($view->page(
             $title,
             'auth/legal',
             [
                 'title' => $title,
-                'version' => $isTerms ? $versions['terms'] : $versions['privacy'],
+                'version' => $version,
                 'sections' => $sections,
                 'authenticated' => false,
                 'back_url' => $view->route('installer', ['lang' => $targetLocale]),

@@ -60,7 +60,10 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
     }
   }
 
-  void _startSetupFromLanding({String? prefilledServerUrl}) {
+  void _startSetupFromLanding({
+    String? prefilledServerUrl,
+    bool autoGenerateToken = false,
+  }) {
     setState(() {
       _showLandingPage = false;
       _landingOpenedFromSettings = false;
@@ -70,6 +73,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
       if (!mounted) return;
       _profilesTabKey.currentState?.openProfileEditor(
         initialServerUrl: prefilledServerUrl,
+        autoGenerateToken: autoGenerateToken,
       );
     });
   }
@@ -147,9 +151,11 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
                       state: widget.appState,
                       showBackButton: _landingOpenedFromSettings,
                       onBack: _landingOpenedFromSettings ? _closeLanding : null,
-                      onStartCustomSetup: () => _startSetupFromLanding(),
+                      onStartCustomSetup: () =>
+                          _startSetupFromLanding(autoGenerateToken: true),
                       onStartHostedSetup: () => _startSetupFromLanding(
                         prefilledServerUrl: ServerProfile.hostedPlatformUrl,
+                        autoGenerateToken: true,
                       ),
                       onClose: _closeLanding,
                     ),

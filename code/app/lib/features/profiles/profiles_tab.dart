@@ -11,7 +11,7 @@ import '../../core/state/app_state.dart';
 class ProfilesTab extends StatefulWidget {
   static const String _appVersion = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '0.0.10',
+    defaultValue: '0.0.11',
   );
 
   final AppState state;
@@ -30,11 +30,15 @@ class ProfilesTab extends StatefulWidget {
 class ProfilesTabState extends State<ProfilesTab> {
   AppState get state => widget.state;
 
-  Future<void> openProfileEditor({String? initialServerUrl}) {
+  Future<void> openProfileEditor({
+    String? initialServerUrl,
+    bool autoGenerateToken = false,
+  }) {
     return _openProfileEditor(
       context,
       state.activeProfile,
       initialServerUrl: initialServerUrl,
+      autoGenerateToken: autoGenerateToken,
     );
   }
 
@@ -282,6 +286,7 @@ class ProfilesTabState extends State<ProfilesTab> {
     BuildContext context,
     ServerProfile? existing, {
     String? initialServerUrl,
+    bool autoGenerateToken = false,
   }) async {
     final existingToken = existing != null
         ? await state.getToken(existing.id)
@@ -293,6 +298,7 @@ class ProfilesTabState extends State<ProfilesTab> {
         existing: existing,
         existingToken: existingToken,
         initialServerUrl: initialServerUrl,
+        autoGenerateToken: autoGenerateToken,
       ),
     );
     if (result == null) return;
@@ -644,11 +650,13 @@ class _ProfileEditorDialog extends StatefulWidget {
   final ServerProfile? existing;
   final String? existingToken;
   final String? initialServerUrl;
+  final bool autoGenerateToken;
 
   const _ProfileEditorDialog({
     required this.existing,
     required this.existingToken,
     this.initialServerUrl,
+    this.autoGenerateToken = false,
   });
 
   @override
@@ -674,10 +682,18 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
   void initState() {
     super.initState();
     final e = widget.existing;
+    final existingToken = widget.existingToken?.trim() ?? '';
+    final shouldAutoGenerateToken =
+        widget.autoGenerateToken && existingToken.isEmpty;
+    final initialToken = shouldAutoGenerateToken
+        ? ServerProfile.generateDeviceToken()
+        : existingToken;
     _urlController = TextEditingController(
       text: widget.initialServerUrl ?? e?.serverUrl ?? '',
     );
-    _tokenController = TextEditingController(text: widget.existingToken ?? '');
+    _tokenController = TextEditingController(text: initialToken);
+    _tokenChanged = shouldAutoGenerateToken;
+    _tokenDraftNotice = shouldAutoGenerateToken;
     _intervalController = TextEditingController(
       text: (e?.intervalSeconds ?? ServerProfile.defaultIntervalSeconds)
           .toString(),

@@ -15,6 +15,7 @@ if (PHP_SAPI !== 'cli') {
 use TrackingPlatform\Auth\AccessPolicy;
 use TrackingPlatform\Shared\Config\RuntimeConfigLoader;
 use TrackingPlatform\Shared\Config\StaticPhpArrayParser;
+use TrackingPlatform\Shared\Legal\LegalDocumentLoader;
 use TrackingPlatform\Shared\Storage\ProtectedFileStore;
 use TrackingPlatform\Shared\Storage\StorageException;
 
@@ -58,6 +59,126 @@ final class ConfigurationService
             'from_name' => $config->mail->fromName,
             'cleanup_retention_days' => $config->limits->cleanupRetentionDays,
         ];
+    }
+
+    /**
+     * @throws ConfigurationException
+     * @return array{
+     *     terms_version: string,
+     *     privacy_version: string,
+     *     terms_de: string,
+     *     terms_en: string,
+     *     privacy_de: string,
+     *     privacy_en: string,
+     *     imprint_de: string,
+     *     imprint_en: string,
+     *     has_imprint: bool
+     * }
+     */
+    public function currentLegal(int $actorUserId): array
+    {
+        if (!$this->access->isOperator($actorUserId)) {
+            throw new ConfigurationException('not_operator');
+        }
+        try {
+            $config = $this->loader->load($this->configDirectory . '/runtime.php');
+        } catch (\Throwable) {
+            throw new ConfigurationException('configuration_read');
+        }
+        $termsVersion = $config->legal->termsVersion;
+        $privacyVersion = $config->legal->privacyVersion;
+
+        return [
+            'terms_version' => $termsVersion,
+            'privacy_version' => $privacyVersion,
+            'terms_de' => LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'de', 'terms', $termsVersion),
+            'terms_en' => LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'en', 'terms', $termsVersion),
+            'privacy_de' => LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'de', 'privacy', $privacyVersion),
+            'privacy_en' => LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'en', 'privacy', $privacyVersion),
+            'imprint_de' => LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'de', 'imprint'),
+            'imprint_en' => LegalDocumentLoader::readEditableMarkdown($this->configDirectory, 'en', 'imprint'),
+            'has_imprint' => LegalDocumentLoader::hasImprint($this->configDirectory),
+        ];
+    }
+
+    /**
+     * @throws ConfigurationException
+     */
+    public function updateLegal(
+        int $actorUserId,
+        string $termsVersion,
+        string $privacyVersion,
+        string $termsDe,
+        string $termsEn,
+        string $privacyDe,
+        string $privacyEn,
+        string $imprintDe,
+        string $imprintEn,
+    ): void {
+        if (!$this->access->isOperator($actorUserId)) {
+            throw new ConfigurationException('not_operator');
+        }
+        $termsVersion = trim($termsVersion);
+        if (!LegalDocumentLoader::isValidVersion($termsVersion)) {
+            throw new ConfigurationException('legal_terms_version');
+        }
+        $privacyVersion = trim($privacyVersion);
+        if (!LegalDocumentLoader::isValidVersion($privacyVersion)) {
+            throw new ConfigurationException('legal_privacy_version');
+        }
+        foreach ([$termsDe, $termsEn, $privacyDe, $privacyEn, $imprintDe, $imprintEn] as $document) {
+            if (!mb_check_encoding($document, 'UTF-8') || str_contains($document, "\0")) {
+                throw new ConfigurationException('legal_document_invalid');
+            }
+            if (strlen($document) > LegalDocumentLoader::MAX_DOCUMENT_BYTES) {
+                throw new ConfigurationException('legal_document_too_large');
+            }
+        }
+        if (LegalDocumentLoader::normalizeMarkdown($termsDe) === '' || LegalDocumentLoader::normalizeMarkdown($termsEn) === '') {
+            throw new ConfigurationException('legal_terms_empty');
+        }
+        if (LegalDocumentLoader::normalizeMarkdown($privacyDe) === '' || LegalDocumentLoader::normalizeMarkdown($privacyEn) === '') {
+            throw new ConfigurationException('legal_privacy_empty');
+        }
+
+        try {
+            $store = new ProtectedFileStore($this->configDirectory);
+            $source = $store->read('runtime.php');
+        } catch (StorageException) {
+            throw new ConfigurationException('configuration_read');
+        }
+
+        $updated = $source;
+        $updated = $this->replaceScalar($updated, 'terms_version', var_export($termsVersion, true));
+        $updated = $this->replaceScalar($updated, 'privacy_version', var_export($privacyVersion, true));
+
+        $pending = 'runtime.php.pending.' . bin2hex(random_bytes(8)) . '.php';
+        try {
+            $store->write($pending, $updated);
+            if (!@chmod($this->configDirectory . '/' . $pending, 0600)) {
+                throw new ConfigurationException('configuration_write');
+            }
+            // Validate the exact bytes that would go live before touching any legal files.
+            $values = $this->parser->parse($updated);
+            $this->loader->fromArray($values);
+            LegalDocumentLoader::saveDocument($this->configDirectory, 'de', 'terms', $termsDe, $termsVersion);
+            LegalDocumentLoader::saveDocument($this->configDirectory, 'en', 'terms', $termsEn, $termsVersion);
+            LegalDocumentLoader::saveDocument($this->configDirectory, 'de', 'privacy', $privacyDe, $privacyVersion);
+            LegalDocumentLoader::saveDocument($this->configDirectory, 'en', 'privacy', $privacyEn, $privacyVersion);
+            LegalDocumentLoader::saveDocument($this->configDirectory, 'de', 'imprint', $imprintDe);
+            LegalDocumentLoader::saveDocument($this->configDirectory, 'en', 'imprint', $imprintEn);
+        } catch (ConfigurationException $exception) {
+            @unlink($this->configDirectory . '/' . $pending);
+            throw $exception;
+        } catch (\Throwable) {
+            @unlink($this->configDirectory . '/' . $pending);
+            throw new ConfigurationException('configuration_write');
+        }
+
+        if (!@rename($this->configDirectory . '/' . $pending, $this->configDirectory . '/runtime.php')) {
+            @unlink($this->configDirectory . '/' . $pending);
+            throw new ConfigurationException('configuration_write');
+        }
     }
 
     /**

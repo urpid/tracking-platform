@@ -71,6 +71,7 @@ final class AuthController
             'account' => 'de/konto',
             'terms' => 'de/agb',
             'privacy' => 'de/datenschutz',
+            'imprint' => 'de/impressum',
         ]);
         $this->localeRoutes($router, 'en', [
             'register' => 'en/register',
@@ -84,6 +85,7 @@ final class AuthController
             'account' => 'en/account',
             'terms' => 'en/terms',
             'privacy' => 'en/privacy',
+            'imprint' => 'en/imprint',
         ]);
     }
 
@@ -110,6 +112,7 @@ final class AuthController
         $router->add('POST', $routes['account'], fn(Request $request, array $parameters): Response => $this->account($request, $locale));
         $router->add('GET', $routes['terms'], fn(Request $request, array $parameters): Response => $this->legalDocument($request, $locale, 'terms'));
         $router->add('GET', $routes['privacy'], fn(Request $request, array $parameters): Response => $this->legalDocument($request, $locale, 'privacy'));
+        $router->add('GET', $routes['imprint'], fn(Request $request, array $parameters): Response => $this->legalDocument($request, $locale, 'imprint'));
     }
 
     private function register(Request $request, string $locale): Response
@@ -460,11 +463,31 @@ final class AuthController
     private function legalDocument(Request $request, string $locale, string $kind): Response
     {
         $session = $this->session($request);
-        $isTerms = $kind === 'terms';
-        $title = $this->text($locale, $isTerms ? 'auth.terms_of_use' : 'auth.privacy_policy');
-        $version = $this->accountsLegalVersion($kind);
-        $sections = LegalDocumentLoader::loadSections(dirname($this->templateDirectory), $locale, $kind);
+        $serverDirectory = dirname($this->templateDirectory);
         $view = $this->view($locale);
+        if ($kind === 'imprint' && !LegalDocumentLoader::hasImprint($serverDirectory . '/config')) {
+            $errorData = [
+                'status' => 404,
+                'message' => $this->text($locale, 'errors.the_requested_page_was_not_found'),
+            ];
+            if ($session !== null) {
+                return $this->withSessionCookies(
+                    $this->renderPage($locale, $this->text($locale, 'auth.imprint'), 'error', $errorData, $this->authenticatedLayout($locale, $session), 404),
+                    $locale,
+                    $session['raw'],
+                    [],
+                );
+            }
+
+            return $this->renderForm($locale, $this->text($locale, 'auth.imprint'), 'error', $errorData, [], 404);
+        }
+        $title = match ($kind) {
+            'terms' => $this->text($locale, 'auth.terms_of_use'),
+            'privacy' => $this->text($locale, 'auth.privacy_policy'),
+            default => $this->text($locale, 'auth.imprint'),
+        };
+        $version = $this->accountsLegalVersion($kind);
+        $sections = LegalDocumentLoader::loadSections($serverDirectory, $locale, $kind, $version);
         $data = [
             'title' => $title,
             'version' => $version,
@@ -623,6 +646,7 @@ final class AuthController
             'auth/action:email_change:' => ['de' => 'de/email-aenderung-bestaetigen', 'en' => 'en/confirm-email-change'],
             'auth/legal::terms' => ['de' => 'de/agb', 'en' => 'en/terms'],
             'auth/legal::privacy' => ['de' => 'de/datenschutz', 'en' => 'en/privacy'],
+            'auth/legal::imprint' => ['de' => 'de/impressum', 'en' => 'en/imprint'],
             default => ['de' => 'de/anmelden', 'en' => 'en/login'],
         };
 
@@ -719,6 +743,7 @@ final class AuthController
             'de:account' => 'de/konto', 'en:account' => 'en/account',
             'de:terms' => 'de/agb', 'en:terms' => 'en/terms',
             'de:privacy' => 'de/datenschutz', 'en:privacy' => 'en/privacy',
+            'de:imprint' => 'de/impressum', 'en:imprint' => 'en/imprint',
             'de:devices' => 'de/geraete', 'en:devices' => 'en/devices',
             default => throw new AuthException('route'),
         };
@@ -726,7 +751,11 @@ final class AuthController
 
     private function accountsLegalVersion(string $kind): string
     {
-        return $kind === 'terms' ? $this->legal->termsVersion : $this->legal->privacyVersion;
+        return match ($kind) {
+            'terms' => $this->legal->termsVersion,
+            'privacy' => $this->legal->privacyVersion,
+            default => '',
+        };
     }
 
     private function text(string $locale, string $key): string

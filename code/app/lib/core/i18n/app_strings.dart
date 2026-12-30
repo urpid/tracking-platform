@@ -278,8 +278,8 @@ class AppStrings {
   String get permBatteryUnrestricted =>
       isGerman ? 'Uneingeschränkt (Ausnahme aktiv)' : 'Unrestricted (exemption active)';
   String get permBatteryRestricted => isGerman
-      ? 'Eingeschränkt (kann Hintergrund stoppen)'
-      : 'Restricted (may stop background service)';
+      ? 'Eingeschränkt (App-Info → Akku → Uneingeschränkt)'
+      : 'Restricted (App info → Battery → Unrestricted)';
   String get batteryExemptButton => isGerman ? 'Einstellungen' : 'Settings';
   String get openAndroidAppSettingsButton =>
       isGerman ? 'Android App-Einstellungen öffnen' : 'Open Android app settings';

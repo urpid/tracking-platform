@@ -11,8 +11,9 @@ if (PHP_SAPI !== 'cli') {
 }
 
 /** @var \TrackingPlatform\Shared\View\View $view */
-/** @var array{title: string, content: string, navigation?: array<string, mixed>} $data */
+/** @var array{title: string, content: string, navigation?: array<string, mixed>, footer_links?: list<array{label: string, url: string}>} $data */
 $navigation = $data['navigation'] ?? [];
+$footerLinks = $data['footer_links'] ?? [];
 $authenticated = ($navigation['authenticated'] ?? false) === true;
 $operator = ($navigation['operator'] ?? false) === true;
 $publicLanguageRoutes = $navigation['public_language_routes'] ?? [];
@@ -30,7 +31,7 @@ $publicLanguageRoutes = $navigation['public_language_routes'] ?? [];
     <?php endif; ?>
     <title><?= $view->escape($data['title']) ?> · Tracking Platform</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230f766e'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/app.css?v=39">
+    <link rel="stylesheet" href="assets/app.css?v=40">
     <script type="application/json" id="tracking-translations"><?= \TrackingPlatform\Shared\I18n\Translator::browserMessages() ?></script>
     <script src="assets/vendor/jquery/jquery.min.js?v=4.0.0" defer></script>
     <script src="assets/translations.js?v=2" defer></script>
@@ -71,6 +72,15 @@ $publicLanguageRoutes = $navigation['public_language_routes'] ?? [];
 <main id="main" class="page">
     <?= $data['content'] ?>
 </main>
-<footer class="site-footer">Tracking Platform · <?= $view->text('common.your_devices_your_data') ?></footer>
+<footer class="site-footer">
+    <span>Tracking Platform · <?= $view->text('common.your_devices_your_data') ?></span>
+    <?php if ($footerLinks !== []): ?>
+        <nav class="site-footer-links" aria-label="<?= $view->text('common.footer_legal_navigation') ?>">
+            <?php foreach ($footerLinks as $link): ?>
+                <a href="<?= $view->escape($link['url']) ?>"><?= $view->escape($link['label']) ?></a>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
+</footer>
 </body>
 </html>
