@@ -11,7 +11,7 @@ This repository is **source-available** (not OSI-certified open source). If the 
 - **Free private use:** Individuals may use, modify, and build the backend, browser flasher, and mobile app free of charge for private, noncommercial purposes (including family and a closed circle of personal friends).
 - **Commercial & public use requires prior agreement:** Any business, commercial, organizational, or official use (including clubs/charitable purposes), public tracking services, or paid/ad-supported/public app-store distribution requires prior agreement with Manfred Kremser.
 - **Noncommercial redistribution of modified versions:** Must include complete readable source code for the distributed version, retain copyright notices, bundle the applicable terms, general terms, and third-party notices, clearly mark changes, use a **distinct product name** (and for the app a distinct icon and application/bundle ID different from `justweird.trackingplatform`), and visibly credit “JustWeird Tracking Platform.”
-- **Tracker firmware:** H707 firmware source code is not included in this public export. Official firmware packages (`.gtfw`) are governed by separate terms.
+- **Tracker firmware:** Firmware source code for the LILYGO T-SIM7670G-S3 (H707, V1.1) is not included in this public export. Official firmware packages (`.gtfw`) are governed by separate terms.
 - **Third-party components:** Bundled or referenced third-party components retain their own licenses.
 
 ## Binding Documents (Version 1.0)

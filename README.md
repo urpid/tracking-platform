@@ -4,19 +4,19 @@
 
 ![Track view in the backend](screenshot-tracks.png)
 
-Manage GPS trackers and view recorded trips on a map — either on the optional hosted platform at [https://tp.justweird.one](https://tp.justweird.one) (currently in development/testing) or with your own self-hosted backend. The USB flasher installs the official firmware on an H707. The mobile app (Android 7.0 / API 24 and newer; iOS prepared) connects your smartphone as a GPS tracker and web interface to your configured backend.
+Manage GPS trackers and view recorded trips on a map — either on the optional hosted platform at [https://tp.justweird.one](https://tp.justweird.one) (currently in development/testing) or with your own self-hosted backend. The USB flasher installs the official firmware on a [LILYGO T-SIM7670G-S3 (H707, V1.1)](https://www.lilygo.cc/products/t-sim-7670g-s3). The mobile app (Android 7.0 / API 24 and newer; iOS prepared) connects your smartphone as a GPS tracker and web interface to your configured backend.
 
 ## Manuals
 
 - [Backend](docs/manual/backend/README.md)
 - [Browser / USB Flasher](docs/manual/flasher/README.md)
 - [Mobile App](docs/manual/app/README.md)
-- [Tracker H707](docs/manual/tracker/h707/README.md)
+- [LILYGO T-SIM7670G-S3 (H707, V1.1)](docs/manual/tracker/h707/README.md)
 
 ## Installation
 
 - **Backend:** You can use the hosted instance directly at [https://tp.justweird.one](https://tp.justweird.one) or self-host your own instance: download the full backend package from the releases and extract it into your web directory. Open the web directory URL in your browser (the installer starts automatically) and configure the database, table prefix, and operator account. An existing backend can be updated in the operator area under **System update** using the update ZIP matching the installed source version.
-- **USB Flasher:** The **USB Flasher** link in the header opens the flasher. Select the matching `.gtfw` from the tracker release. A confirmed USB factory reset erases internal flash and formats the inserted SD card. Firmware updates via the device portal or backend use OTA.
+- **LILYGO T-SIM7670G-S3 (H707, V1.1):** Open the **USB Flasher** link in the backend header, connect the tracker via USB, and select the matching `.gtfw` from the tracker release. A confirmed USB factory reset erases internal flash and formats the inserted SD card. Subsequent firmware updates via the device portal or backend use OTA.
 - **Android App:** Install the signed APK from the releases (Android 7.0 / API 24 and newer). Configure your own backend URL or the optional hosted platform ([https://tp.justweird.one](https://tp.justweird.one)) together with a matching device token (`dvt_...`). Location data is sent exclusively to the backend you configure — with self-hosting, no data is transmitted to the app author; with the hosted platform, transmission goes exclusively to that instance (no ads, no analytics SDKs).
 
 ## Development

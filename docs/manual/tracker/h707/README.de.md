@@ -1,12 +1,12 @@
-# Tracker H707
+# LILYGO T-SIM7670G-S3 (H707, V1.1)
 
 [English](README.md) · **Deutsch**
 
-Kurzanleitung für Erstinstallation, lokales Portal, Betrieb und Werksreset des **H707**-Trackers.
+Kurzanleitung für Erstinstallation, lokales Portal, Betrieb und Werksreset des **[LILYGO T-SIM7670G-S3 (H707, V1.1)](https://www.lilygo.cc/products/t-sim-7670g-s3)**-Trackers.
 
 ## Voraussetzungen
 
-- H707 mit GNSS-Antenne (für Mobilfunk zusätzlich LTE-Antenne und SIM-Karte)
+- LILYGO T-SIM7670G-S3 (H707, V1.1 – Platinenrevision `T-SIM7672G V1.1`, nicht die `H802`-Standard-Serie) mit GNSS-Antenne (für Mobilfunk zusätzlich LTE-Antenne und SIM-Karte)
 - Eingelegte microSD-Karte
 - USB-Datenkabel und passende `.gtfw`-Datei aus den Tracker-Releases
 
