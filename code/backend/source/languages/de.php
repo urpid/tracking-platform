@@ -35,6 +35,7 @@ return [
     'auth.accept_current_legal_documents' => 'Aktuelle Rechtstexte bestätigen',
     'auth.account' => 'Konto',
     'auth.account_created_please_verify_your_email_address_using_the_link' => 'Konto angelegt. Bitte bestätige deine E-Mail-Adresse über den zugesandten Link.',
+    'auth.account_pending_verification_auto_login' => 'Dein Konto wurde erstellt, ist aber noch nicht bestätigt. Bitte öffne den Bestätigungslink in deiner E-Mail — danach bist du hier automatisch angemeldet (Seite einfach neu laden).',
     'auth.account_status' => 'Kontostatus: ',
     'auth.active' => 'aktiv',
     'auth.another_message_can_be_requested_at_least_five_minutes_after' => 'Ein neuer Versand ist frühestens fünf Minuten nach der vorherigen Nachricht möglich.',

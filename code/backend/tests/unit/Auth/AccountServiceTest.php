@@ -912,6 +912,14 @@ final class InMemoryAccountStore implements AccountStore
         return isset($this->users[$userId]) && $this->users[$userId]->isActive() && $this->users[$userId]->emailVerifiedAt !== null;
     }
 
+    public function isSessionUserPendingVerification(int $userId): bool
+    {
+        return isset($this->users[$userId])
+            && $this->users[$userId]->status === 'pending_verification'
+            && $this->users[$userId]->emailVerifiedAt === null
+            && $this->users[$userId]->suspendedAt === null;
+    }
+
     public function checkAndRecordLogin(string $email, string $remoteAddress, DateTimeImmutable $now): bool
     {
         return true;

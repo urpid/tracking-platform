@@ -4,20 +4,30 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/i18n/app_strings.dart';
 import 'core/models/server_profile.dart';
+import 'core/network/quick_auth_client.dart';
 import 'core/state/app_state.dart';
 import 'features/backend/backend_tab.dart';
 import 'features/landing/landing_page.dart';
+import 'features/landing/quick_auth_page.dart';
 import 'features/profiles/profiles_tab.dart';
 import 'features/tracker/tracker_tab.dart';
 
 class TrackingPlatformApp extends StatefulWidget {
   final AppState appState;
   final BackendWebViewBuilder? webViewBuilder;
+  final QuickAuthApi? quickAuthApi;
+  final QuickAuthLegalUrlOpener? onOpenLegalUrl;
+  final QuickAuthCookieApplier? onApplySessionCookies;
+  final ValueChanged<String>? onQuickAuthTokenGenerated;
 
   const TrackingPlatformApp({
     super.key,
     required this.appState,
     this.webViewBuilder,
+    this.quickAuthApi,
+    this.onOpenLegalUrl,
+    this.onApplySessionCookies,
+    this.onQuickAuthTokenGenerated,
   });
 
   @override
@@ -26,6 +36,7 @@ class TrackingPlatformApp extends StatefulWidget {
 
 class _TrackingPlatformAppState extends State<TrackingPlatformApp>
     with WidgetsBindingObserver {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   final GlobalKey<BackendTabState> _backendTabKey = GlobalKey<BackendTabState>();
   final GlobalKey<ProfilesTabState> _profilesTabKey =
       GlobalKey<ProfilesTabState>();
@@ -50,6 +61,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       widget.appState.refreshNativeState();
+      _backendTabKey.currentState?.reloadIfOnLoginPage();
     }
   }
 
@@ -58,6 +70,30 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
     if (mounted) {
       setState(() {});
     }
+  }
+
+  void _openQuickAuthFromLanding() {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => QuickAuthPage(
+          appState: widget.appState,
+          api: widget.quickAuthApi ?? const HttpQuickAuthClient(),
+          onOpenLegalUrl: widget.onOpenLegalUrl,
+          onApplySessionCookies: widget.onApplySessionCookies,
+          onTokenGenerated: widget.onQuickAuthTokenGenerated,
+          onCompleted: () {
+            if (!mounted) return;
+            setState(() {
+              _showLandingPage = false;
+              _landingOpenedFromSettings = false;
+              _selectedIndex = 0;
+            });
+          },
+        ),
+      ),
+    );
   }
 
   void _startSetupFromLanding({
@@ -113,6 +149,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
         return AppStringsScope(
           strings: strings,
           child: MaterialApp(
+            navigatorKey: _navigatorKey,
             title: 'JustWeird Tracking Platform',
             locale: Locale(strings.isGerman ? 'de' : 'en'),
             supportedLocales: const <Locale>[Locale('de'), Locale('en')],
@@ -151,6 +188,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
                       state: widget.appState,
                       showBackButton: _landingOpenedFromSettings,
                       onBack: _landingOpenedFromSettings ? _closeLanding : null,
+                      onStartQuickAuth: _openQuickAuthFromLanding,
                       onStartCustomSetup: () =>
                           _startSetupFromLanding(autoGenerateToken: true),
                       onStartHostedSetup: () => _startSetupFromLanding(

@@ -128,6 +128,23 @@ final class SessionServiceTest extends TestCase
         self::assertSame('account_unusable', $store->records[0]->revocationReason);
     }
 
+    public function testPendingVerificationSessionIsPreservedAndWorksOnceActivated(): void
+    {
+        $store = new InMemorySessionStore();
+        $status = new TestSessionUserStatus(false, true);
+        $service = new SessionService($store, new FrozenClock($this->time('2026-10-15 12:00:00.000')), $this->configuration(), new TokenService(), str_repeat('k', 32), 300, $status);
+        $credentials = $service->create(7);
+
+        self::assertNull($service->authenticate($credentials->token));
+        self::assertNull($store->records[0]->revocationReason);
+        self::assertTrue($service->isPendingVerificationSession($credentials->token));
+
+        $status->usable = true;
+        $status->pendingVerification = false;
+        self::assertFalse($service->isPendingVerificationSession($credentials->token));
+        self::assertNotNull($service->authenticate($credentials->token));
+    }
+
     public function testCookiePolicyIsReturnedForTheHttpAdapter(): void
     {
         $service = $this->service(new InMemorySessionStore());
@@ -229,10 +246,15 @@ final class InMemorySessionStore implements SessionStore
 
 final class TestSessionUserStatus implements SessionUserStatus
 {
-    public function __construct(public bool $usable) {}
+    public function __construct(public bool $usable, public bool $pendingVerification = false) {}
 
     public function isSessionUserUsable(int $userId): bool
     {
         return $this->usable;
+    }
+
+    public function isSessionUserPendingVerification(int $userId): bool
+    {
+        return $this->pendingVerification;
     }
 }

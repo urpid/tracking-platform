@@ -232,6 +232,16 @@ final class PdoAccountStore implements AccountStore
         return $statement->fetchColumn() !== false;
     }
 
+    public function isSessionUserPendingVerification(int $userId): bool
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT 1 FROM ' . $this->usersTable . ' WHERE id = :id AND status = :status AND email_verified_at IS NULL AND suspended_at IS NULL LIMIT 1',
+        );
+        $statement->execute(['id' => $userId, 'status' => 'pending_verification']);
+
+        return $statement->fetchColumn() !== false;
+    }
+
     public function createPendingUser(string $email, string $passwordHash, string $locale, DateTimeImmutable $now): UserRecord
     {
         $formatted = $this->formatDate($now);

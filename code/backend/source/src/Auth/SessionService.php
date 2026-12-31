@@ -83,7 +83,9 @@ final class SessionService
             return null;
         }
         if ($this->userStatus !== null && !$this->userStatus->isSessionUserUsable($record->userId)) {
-            $this->store->revokeSession($record->id, 'account_unusable', $now);
+            if (!$this->userStatus->isSessionUserPendingVerification($record->userId)) {
+                $this->store->revokeSession($record->id, 'account_unusable', $now);
+            }
             return null;
         }
         $lastActivityAt = $this->activityTime($token, $activityCookie, $record, $now);
@@ -120,6 +122,23 @@ final class SessionService
             $record->revokedAt,
             $record->revocationReason,
         );
+    }
+
+    public function isPendingVerificationSession(string $token): bool
+    {
+        if ($token === '' || $this->userStatus === null) {
+            return false;
+        }
+        $record = $this->store->findByTokenHash($this->tokens->hash($token));
+        if ($record === null || $record->isRevoked()) {
+            return false;
+        }
+        $now = $this->utcNow();
+        if ($now >= $record->absoluteExpiresAt || $now >= $record->idleExpiresAt) {
+            return false;
+        }
+
+        return $this->userStatus->isSessionUserPendingVerification($record->userId);
     }
 
     public function revoke(SessionRecord $session, string $reason = 'logout'): void

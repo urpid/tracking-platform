@@ -15,4 +15,6 @@ if (PHP_SAPI !== 'cli') {
 interface SessionUserStatus
 {
     public function isSessionUserUsable(int $userId): bool;
+
+    public function isSessionUserPendingVerification(int $userId): bool;
 }

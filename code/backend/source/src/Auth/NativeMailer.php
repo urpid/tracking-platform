@@ -43,9 +43,16 @@ final class NativeMailer implements Mailer
         $fromHeader = 'From: ' . mb_encode_mimeheader($this->configuration->fromName, 'UTF-8', 'B', "\r\n", 6) . ' <' . $this->configuration->fromAddress . '>';
         $normalizedBody = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $body));
 
+        $commonHeaders = ['Date: ' . gmdate('D, d M Y H:i:s +0000')];
+        $messageIdDomain = $this->messageIdDomain($this->configuration->fromAddress);
+        if ($messageIdDomain !== null) {
+            $commonHeaders[] = 'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $messageIdDomain . '>';
+        }
+        $commonHeaders[] = 'MIME-Version: 1.0';
+
         if ($htmlBody === null || $htmlBody === '') {
             $headers = [
-                'MIME-Version: 1.0',
+                ...$commonHeaders,
                 'Content-Type: text/plain; charset=UTF-8',
                 'Content-Transfer-Encoding: 8bit',
                 $fromHeader,
@@ -55,7 +62,7 @@ final class NativeMailer implements Mailer
             $boundary = 'tp-alt-' . bin2hex(random_bytes(16));
             $normalizedHtml = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $htmlBody));
             $headers = [
-                'MIME-Version: 1.0',
+                ...$commonHeaders,
                 'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
                 $fromHeader,
             ];
@@ -70,8 +77,42 @@ final class NativeMailer implements Mailer
                 . '--' . $boundary . '--';
         }
 
-        if (!mail($recipient, $encodedSubject, $payload, implode("\r\n", $headers))) {
+        $envelopeSender = $this->envelopeSenderParameter($this->configuration->fromAddress);
+        $delivered = $envelopeSender !== ''
+            ? mail($recipient, $encodedSubject, $payload, implode("\r\n", $headers), $envelopeSender)
+            : mail($recipient, $encodedSubject, $payload, implode("\r\n", $headers));
+        if (!$delivered) {
             throw new RuntimeException('Mail delivery handoff failed.');
         }
+    }
+
+    private function messageIdDomain(string $fromAddress): ?string
+    {
+        $atPosition = strrpos($fromAddress, '@');
+        if ($atPosition === false) {
+            return null;
+        }
+        $domain = substr($fromAddress, $atPosition + 1);
+        if (
+            strlen($domain) > 253
+            || preg_match('/\A[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\z/D', $domain) !== 1
+        ) {
+            return null;
+        }
+
+        return strtolower($domain);
+    }
+
+    private function envelopeSenderParameter(string $fromAddress): string
+    {
+        if (
+            filter_var($fromAddress, FILTER_VALIDATE_EMAIL) === false
+            || str_starts_with($fromAddress, '-')
+            || preg_match('/\A[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\z/D', $fromAddress) !== 1
+        ) {
+            return '';
+        }
+
+        return '-f' . $fromAddress;
     }
 }

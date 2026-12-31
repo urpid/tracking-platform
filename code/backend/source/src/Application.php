@@ -17,6 +17,8 @@ use TrackingPlatform\Activities\ActivityService;
 use TrackingPlatform\Activities\PdoActivityRepository;
 use TrackingPlatform\Auth\AccessPolicy;
 use TrackingPlatform\Auth\AccountService;
+use TrackingPlatform\Auth\AppQuickAuthController;
+use TrackingPlatform\Auth\AppQuickAuthService;
 use TrackingPlatform\Auth\AuthController;
 use TrackingPlatform\Auth\CsrfService;
 use TrackingPlatform\Auth\DisposableEmailDomains;
@@ -154,6 +156,7 @@ final class Application
             cookiePath: $cookiePath,
         );
         $csrf = new CsrfService();
+        $mailer = $this->mailer ?? new NativeMailer($config->mail);
         $accounts = new AccountService(
             $accountStore,
             $passwords,
@@ -161,7 +164,7 @@ final class Application
             $access,
             $clock,
             $tokens,
-            $this->mailer ?? new NativeMailer($config->mail),
+            $mailer,
             $config->legal,
             $config->app->baseUrl,
         );
@@ -276,6 +279,25 @@ final class Application
             $templates,
             $clock,
             $maintenance,
+        ))->registerRoutes($router);
+        (new AppQuickAuthController(
+            new AppQuickAuthService(
+                $accountStore,
+                $passwords,
+                $sessions,
+                $tokens,
+                $mailer,
+                $deviceRepository,
+                $config->legal,
+                $config->limits,
+                $clock,
+                $config->app->baseUrl,
+            ),
+            $sessions,
+            $config->app,
+            $config->legal,
+            $config->session,
+            $this->serverDirectory . '/config',
         ))->registerRoutes($router);
         (new DeviceController($devices, $accountStore, $deviceTypes, $firmwareRead, $sessions, $csrf, $config->session, $templates, $positionRead, $telemetry, $tracks, $operationModes, $trackConfigurations))->registerRoutes($router);
         (new SharingController($sharing, $devices, $accountStore, $sessions, $csrf, $config->session, $templates, new UrlGenerator($config->app->baseUrl)))->registerRoutes($router);

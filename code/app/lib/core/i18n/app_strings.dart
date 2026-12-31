@@ -431,6 +431,8 @@ class AppStrings {
   String get landingSetupBody => isGerman
       ? 'Starte direkt mit der Einrichtung oder schließe diese Übersicht:'
       : 'Start setup right away or close this overview:';
+  String get landingQuickAuthButton =>
+      isGerman ? '1-Click-Setup' : '1-Click Setup';
   String get landingSetupCustomButton =>
       isGerman ? 'Setup starten' : 'Start setup';
   String get landingSetupHostedButton => isGerman
@@ -447,6 +449,91 @@ class AppStrings {
       : 'Re-open the start page with an overview of hosting options and step-by-step setup instructions.';
   String get openLandingPageButton =>
       isGerman ? 'Startseite öffnen' : 'Open start page';
+
+  // 1-Click-Setup (Quick-Auth)
+  String get quickAuthTitle => isGerman ? '1-Click-Setup' : '1-Click Setup';
+  String get quickAuthSubtitle => isGerman
+      ? 'Konto anlegen oder anmelden und dieses Smartphone automatisch als Gerät verknüpfen.'
+      : 'Create an account or sign in and automatically register this smartphone as a device.';
+  String get quickAuthServerLabel => isGerman ? 'Server' : 'Server';
+  String get quickAuthChangeServerButton =>
+      isGerman ? 'Server ändern' : 'Change server';
+  String get quickAuthReloadInfoButton =>
+      isGerman ? 'Server laden' : 'Load server';
+  String get quickAuthLoadingInfo => isGerman
+      ? 'Verbinde mit dem Backend …'
+      : 'Connecting to backend …';
+  String get quickAuthInfoLoadError => isGerman
+      ? 'Rechtstext-Informationen konnten nicht vom Server geladen werden.'
+      : 'Could not load legal document links from the server.';
+  String get quickAuthEmailLabel => isGerman ? 'E-Mail' : 'Email';
+  String get quickAuthEmailInvalid => isGerman
+      ? 'Bitte eine gültige E-Mail-Adresse eingeben.'
+      : 'Please enter a valid email address.';
+  String get quickAuthPasswordLabel => isGerman ? 'Passwort' : 'Password';
+  String quickAuthPasswordHelper(int minLength) => isGerman
+      ? 'Mindestens $minLength Zeichen'
+      : 'At least $minLength characters';
+  String quickAuthPasswordTooShort(int minLength) => isGerman
+      ? 'Das Passwort muss mindestens $minLength Zeichen lang sein.'
+      : 'The password must be at least $minLength characters long.';
+  String get quickAuthShowPasswordTooltip =>
+      isGerman ? 'Passwort anzeigen' : 'Show password';
+  String get quickAuthHidePasswordTooltip =>
+      isGerman ? 'Passwort verbergen' : 'Hide password';
+  String get quickAuthLegalPrefix =>
+      isGerman ? 'Ich akzeptiere die ' : 'I accept the ';
+  String get quickAuthLegalTermsLink => isGerman ? 'AGB' : 'Terms of Service';
+  String get quickAuthLegalAnd => isGerman ? ' und die ' : ' and the ';
+  String get quickAuthLegalPrivacyLink =>
+      isGerman ? 'Datenschutzerklärung' : 'Privacy Policy';
+  String get quickAuthLegalSuffix =>
+      isGerman ? ' des gewählten Backends.' : ' of the selected backend.';
+  String get quickAuthLegalRequiredError => isGerman
+      ? 'Bitte AGB und Datenschutzerklärung bestätigen.'
+      : 'Please accept the Terms of Service and Privacy Policy.';
+  String get quickAuthSavingLabel =>
+      isGerman ? 'Wird eingerichtet …' : 'Setting up …';
+  String get quickAuthLegalDialogClose => isGerman ? 'Schließen' : 'Close';
+
+  String translateQuickAuthError(String code) {
+    return switch (code) {
+      'email' => quickAuthEmailInvalid,
+      'password_length' => isGerman
+          ? 'Das Passwort muss zwischen 8 und 1024 Zeichen lang sein.'
+          : 'The password must be between 8 and 1024 characters long.',
+      'invalid_credentials' => isGerman
+          ? 'E-Mail oder Passwort ist nicht korrekt.'
+          : 'Email or password is incorrect.',
+      'legal_consent_required' => isGerman
+          ? 'Die AGB oder Datenschutzerklärung wurden aktualisiert. Bitte erneut bestätigen.'
+          : 'The Terms or Privacy Policy were updated. Please confirm again.',
+      'disposable_email' => isGerman
+          ? 'Diese E-Mail-Domain wird nicht akzeptiert.'
+          : 'This email domain is not accepted.',
+      'device_limit' => isGerman
+          ? 'Das Gerätelimit für dieses Konto ist erreicht.'
+          : 'The device limit for this account has been reached.',
+      'token_already_registered' => isGerman
+          ? 'Dieses Geräte-Token ist bereits vergeben. Bitte erneut versuchen.'
+          : 'This device token is already registered. Please try again.',
+      'email_exists' => isGerman
+          ? 'Diese E-Mail-Adresse ist bereits registriert.'
+          : 'This email address is already registered.',
+      'login_rate_limit' || 'registration_rate_limit' => isGerman
+          ? 'Zu viele Versuche in kurzer Zeit. Bitte kurz warten und erneut versuchen.'
+          : 'Too many attempts in a short time. Please wait briefly and try again.',
+      'mail_delivery' => isGerman
+          ? 'Die Bestätigungs-E-Mail konnte gerade nicht versendet werden. Bitte später erneut versuchen.'
+          : 'The verification email could not be sent right now. Please try again later.',
+      'network_error' => isGerman
+          ? 'Backend nicht erreichbar. Bitte Verbindung und Server-URL prüfen.'
+          : 'Backend unreachable. Please check your connection and server URL.',
+      _ => isGerman
+          ? 'Einrichtung fehlgeschlagen. Bitte später erneut versuchen.'
+          : 'Setup failed. Please try again later.',
+    };
+  }
 }
 
 /// Stellt die aufgelösten [AppStrings] im Widget-Baum bereit.

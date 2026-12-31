@@ -108,6 +108,21 @@ class BackendTabState extends State<BackendTab> {
     }
   }
 
+  Future<void> reloadIfOnLoginPage() async {
+    final ctrl = _controller;
+    if (ctrl == null) return;
+    try {
+      final current = await ctrl.currentUrl();
+      if (current == null || current.isEmpty) return;
+      final lower = current.toLowerCase();
+      if (lower.contains('anmelden') || lower.contains('login')) {
+        await ctrl.reload();
+      }
+    } catch (_) {
+      // Ignorieren, falls die WebView noch nicht bereit ist.
+    }
+  }
+
   Future<void> _reload() async {
     final hadError = _loadError != null;
     setState(() => _loadError = null);

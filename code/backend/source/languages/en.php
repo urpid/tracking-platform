@@ -35,6 +35,7 @@ return [
     'auth.accept_current_legal_documents' => 'Accept current legal documents',
     'auth.account' => 'Account',
     'auth.account_created_please_verify_your_email_address_using_the_link' => 'Account created. Please verify your email address using the link we sent you.',
+    'auth.account_pending_verification_auto_login' => 'Your account has been created, but is not verified yet. Please open the verification link in your email — afterwards you will be signed in automatically here (simply reload this page).',
     'auth.account_status' => 'Account status: ',
     'auth.active' => 'active',
     'auth.another_message_can_be_requested_at_least_five_minutes_after' => 'Another message can be requested at least five minutes after the previous one.',

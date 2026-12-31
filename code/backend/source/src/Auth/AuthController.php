@@ -195,6 +195,21 @@ final class AuthController
 
     private function login(Request $request, string $locale): Response
     {
+        $hasAccountNoticeQuery = ($request->query['deleted'] ?? null) === '1'
+            || ($request->query['password_changed'] ?? null) === '1'
+            || ($request->query['email_changed'] ?? null) === '1';
+        if ($request->method === 'GET' && !$hasAccountNoticeQuery) {
+            $existingSession = $this->session($request);
+            if ($existingSession !== null) {
+                $target = !$this->maintenance && $this->accounts->hasCurrentLegalConsent($existingSession['record']->userId) ? 'devices' : 'account';
+                return $this->withSessionCookies(
+                    Response::redirect($this->view($locale)->route($this->routeFor($locale, $target))),
+                    $locale,
+                    $existingSession['raw'],
+                    [],
+                );
+            }
+        }
         $form = $this->preloginForm($request);
         $errors = [];
         $values = ['email' => ''];
@@ -221,6 +236,10 @@ final class AuthController
             }
         }
 
+        $rawSessionCookie = $request->cookies[$this->sessionConfiguration->cookieName] ?? null;
+        $pendingVerificationSession = is_string($rawSessionCookie) && $rawSessionCookie !== ''
+            && $this->sessions->isPendingVerificationSession($rawSessionCookie);
+
         return $this->renderForm($locale, $this->text($locale, 'auth.sign_in'), 'auth/login', [
             'csrf' => $form['token'],
             'form_issued_at' => $form['form_issued_at'],
@@ -234,6 +253,7 @@ final class AuthController
                 ($request->query['password_changed'] ?? null) === '1' => $this->text($locale, 'auth.password_changed_please_sign_in_again'),
                 ($request->query['email_changed'] ?? null) === '1' => $this->text($locale, 'auth.email_address_changed_please_sign_in_with_your_new_address'),
                 ($request->query['deleted'] ?? null) === '1' => $this->text($locale, 'auth.the_account_has_been_deleted'),
+                $pendingVerificationSession => $this->text($locale, 'auth.account_pending_verification_auto_login'),
                 default => '',
             },
             'action' => $this->view($locale)->route($this->routeFor($locale, 'login')),

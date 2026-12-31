@@ -27,7 +27,14 @@ final class NativeMailerTest extends TestCase
 <?php
 $payload = file_get_contents('php://stdin');
 $path = getenv('MAIL_CAPTURE_PATH');
-if (!is_string($payload) || !is_string($path) || file_put_contents($path, $payload, LOCK_EX) === false) {
+$argsPath = getenv('MAIL_CAPTURE_ARGS_PATH');
+if (
+    !is_string($payload)
+    || !is_string($path)
+    || !is_string($argsPath)
+    || file_put_contents($path, $payload, LOCK_EX) === false
+    || file_put_contents($argsPath, json_encode(array_slice($argv, 1), JSON_THROW_ON_ERROR), LOCK_EX) === false
+) {
     exit(2);
 }
 exit((int) (getenv('MAIL_CAPTURE_EXIT') ?: '0'));
@@ -49,7 +56,7 @@ PHP);
 
     protected function tearDown(): void
     {
-        foreach ([$this->captureScript, $this->runnerScript, $this->directory . '/message.eml'] as $file) {
+        foreach ([$this->captureScript, $this->runnerScript, $this->directory . '/message.eml', $this->directory . '/args.json'] as $file) {
             if (is_file($file)) {
                 unlink($file);
             }
@@ -73,6 +80,9 @@ PHP);
         self::assertStringContainsString('Content-Transfer-Encoding: 8bit', $message);
         self::assertStringContainsString($body, $message);
         [$headers] = explode("\r\n\r\n", $message, 2);
+        self::assertMatchesRegularExpression('/\A[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} \+0000\z/D', $this->headerValue($headers, 'Date'));
+        self::assertMatchesRegularExpression('/\A<[0-9a-f]{32}@example\.test>\z/D', $this->headerValue($headers, 'Message-ID'));
+        self::assertSame(['-fsender@example.test'], $this->capturedArgs());
         self::assertStringNotContainsString($subject, $headers);
         self::assertStringNotContainsString($fromName, $headers);
         self::assertStringContainsString($subject, mb_decode_mimeheader($this->headerValue($headers, 'Subject')));
@@ -152,20 +162,49 @@ PHP);
         [, $rawHtml] = explode("\r\n\r\n", $parts[2], 2);
         self::assertSame(str_replace("\n", "\r\n", $text), rtrim(quoted_printable_decode($rawText), "\r\n"));
         self::assertSame($html, rtrim(quoted_printable_decode($rawHtml), "\r\n"));
+        self::assertMatchesRegularExpression('/\A[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} \+0000\z/D', $this->headerValue($headers, 'Date'));
+        self::assertMatchesRegularExpression('/\A<[0-9a-f]{32}@example\.test>\z/D', $this->headerValue($headers, 'Message-ID'));
+        self::assertSame(['-fsender@example.test'], $this->capturedArgs());
         self::assertStringContainsString($subject, mb_decode_mimeheader($this->headerValue($headers, 'Subject')));
         self::assertStringContainsString($fromName, mb_decode_mimeheader($this->headerValue($headers, 'From')));
     }
 
+    public function testMessageIdAndEnvelopeSenderDeriveDynamicallyFromConfiguredFromAddress(): void
+    {
+        $result = $this->runChild('Subject', 'Sender', 'Body', 0, null, 'app@justweird.test');
+
+        self::assertSame(0, $result['exit'], $result['stderr']);
+        $message = file_get_contents($this->directory . '/message.eml');
+        self::assertIsString($message);
+        [$headers] = explode("\r\n\r\n", $message, 2);
+        self::assertMatchesRegularExpression('/\A<[0-9a-f]{32}@justweird\.test>\z/D', $this->headerValue($headers, 'Message-ID'));
+        self::assertSame(['-fapp@justweird.test'], $this->capturedArgs());
+    }
+
+    public function testUnsafeEnvelopeSenderCharactersOmitAdditionalMailParameter(): void
+    {
+        $result = $this->runChild('Subject', 'Sender', 'Body', 0, null, '-leading@example.test');
+
+        self::assertSame(0, $result['exit'], $result['stderr']);
+        $message = file_get_contents($this->directory . '/message.eml');
+        self::assertIsString($message);
+        [$headers] = explode("\r\n\r\n", $message, 2);
+        self::assertMatchesRegularExpression('/\A<[0-9a-f]{32}@example\.test>\z/D', $this->headerValue($headers, 'Message-ID'));
+        self::assertSame([], $this->capturedArgs());
+    }
+
     /** @return array{exit:int,stdout:string,stderr:string} */
-    private function runChild(string $subject, string $fromName, string $body, int $captureExit, ?string $htmlBody = null): array
+    private function runChild(string $subject, string $fromName, string $body, int $captureExit, ?string $htmlBody = null, string $fromAddress = 'sender@example.test'): array
     {
         $capturePath = $this->directory . '/message.eml';
+        $argsPath = $this->directory . '/args.json';
         $autoload = dirname(__DIR__, 3) . '/vendor/autoload.php';
         $command = PHP_BINARY . ' ' . escapeshellarg($this->captureScript);
         $environment = [
             'MAIL_CAPTURE_PATH' => $capturePath,
+            'MAIL_CAPTURE_ARGS_PATH' => $argsPath,
             'MAIL_CAPTURE_EXIT' => (string) $captureExit,
-            'MAIL_FROM_ADDRESS' => 'sender@example.test',
+            'MAIL_FROM_ADDRESS' => $fromAddress,
             'MAIL_FROM_NAME' => $fromName,
             'MAIL_RECIPIENT' => 'recipient@example.test',
             'MAIL_SUBJECT' => $subject,
@@ -192,11 +231,21 @@ PHP);
         return ['exit' => $exit, 'stdout' => is_string($stdout) ? $stdout : '', 'stderr' => is_string($stderr) ? $stderr : ''];
     }
 
+    /** @return list<string> */
+    private function capturedArgs(): array
+    {
+        $raw = file_get_contents($this->directory . '/args.json');
+        self::assertIsString($raw);
+        $decoded = json_decode($raw, true, 4, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+        return array_values(array_map(static fn(mixed $item): string => is_string($item) ? $item : '', $decoded));
+    }
+
     private function headerValue(string $headers, string $name): string
     {
         if (preg_match('/^' . preg_quote($name, '/') . ': (.*(?:\r\n[ \t].*)*)$/mi', $headers, $match) !== 1) {
             self::fail('Header not found: ' . $name);
         }
-        return str_replace(["\r\n ", "\r\n\t"], '', $match[1]);
+        return rtrim(str_replace(["\r\n ", "\r\n\t"], '', $match[1]), "\r");
     }
 }
