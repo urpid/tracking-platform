@@ -12,10 +12,9 @@ Quick guide for the **JustWeird Tracking Platform** app (Android 7.0 / API 24 an
 ## Installation & Setup
 
 1. Install the signed Android APK (`app-android-vVERSION.apk`) from the releases. *(Uninstall the previous app once when switching from a debug build to a release-signed version.)*
-2. On the start page, choose **Start setup** (or **Start setup (`https://tp.justweird.one`)**).
-3. Enter the server URL, generate a device token (`dvt_...`), copy it to the clipboard, and save.
-4. Manually register an account on the server and sign in.
-5. Create a device on the server and paste the copied device token.
+2. On the start page, choose one of the two setup options:
+   - **1-Click Setup (recommended):** `https://tp.justweird.one` is preselected by default (for a self-hosted backend, tap **Change server** and **Load server**). Enter your email address and password, accept the Terms of Service and Privacy Policy, and tap **Save** — account, device, and device token (`dvt_...`) are created automatically. For new registrations, a notice dialog reminds you to verify your email address (**Got it**); the app then opens **Settings** directly so you can grant permissions. Once you open the verification link in your email, you are signed in automatically in the **Backend** tab.
+   - **Manual setup (*Start setup*):** Enter the server URL, generate a device token (`dvt_...`), copy it to the clipboard, and save; then manually register/sign in on the server, create a device, and paste the copied device token.
 
 ## Usage & Permissions
 
