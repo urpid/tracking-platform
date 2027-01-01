@@ -30,6 +30,12 @@ Kurzanleitung für Erstinstallation, lokales Portal, Betrieb und Werksreset des 
 - **Firmware-Updates:** Reguläre Updates erfolgen per **OTA** über das lokale Portal oder das Backend.
 - **Factory Reset am Gerät:** BOOT-Taste mindestens **10 s** halten → loslassen → innerhalb von **5 s** erneut mindestens **2 s** halten und loslassen. Löscht Konfiguration, NVS, Coredump und Modem-APN und formatiert die eingelegte SD-Karte (Firmware bleibt erhalten). Danach ist die Ersteinrichtung wieder über `Tracking-H707-xxxxxx` (Standard-Passwort `00000000`, `http://192.168.4.1`) erreichbar.
 
+## Gehäuse (CAD)
+
+Die passende 3D-Gehäusezeichnung für den LILYGO T-SIM7670G-S3 (H707, V1.1) liegt im [SolidCraft](https://solidcraft.io)-Format (`.sc`) im Repository:
+
+- [H707-Gehaeuse-P01.sc](../../../../hardware/cad/H707-Gehaeuse-P01.sc)
+
 ## Screenshots
 
 ### Übersicht & Verbindung
