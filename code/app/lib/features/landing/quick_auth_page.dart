@@ -85,6 +85,7 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
   bool _acceptedLegal = false;
   bool _loadingInfo = false;
   bool _submitting = false;
+  bool _completed = false;
   bool _initialInfoRequested = false;
   BackendSetupInfo? _setupInfo;
   String? _infoError;
@@ -297,7 +298,7 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
   }
 
   Future<void> _submit() async {
-    if (_submitting) return;
+    if (_submitting || _completed) return;
     final s = AppStringsScope.of(context);
     final typedNormalized = ServerProfile.normalizeServerUrl(
       _serverController.text,
@@ -357,6 +358,14 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
       await widget.appState.saveProfile(profile, newToken: _deviceToken);
       await _applyCookies(_serverUrl, result.session);
       if (!mounted) return;
+      if (result.status == 'pending_verification') {
+        setState(() {
+          _submitting = false;
+          _completed = true;
+        });
+        await _showPendingVerificationNotice(s);
+        if (!mounted) return;
+      }
       Navigator.of(context).pop();
       widget.onCompleted(result);
     } on QuickAuthException catch (exc) {
@@ -385,6 +394,34 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
         _formError = s.translateQuickAuthError('server_error');
       });
     }
+  }
+
+  Future<void> _showPendingVerificationNotice(AppStrings s) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          key: const Key('quick_auth_pending_notice_dialog'),
+          icon: const Icon(Icons.mark_email_unread_outlined),
+          title: Text(s.quickAuthPendingNoticeTitle),
+          content: SingleChildScrollView(
+            child: Text(s.quickAuthPendingNoticeBody),
+          ),
+          actions: <Widget>[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const Key('quick_auth_pending_notice_ok_button'),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(s.quickAuthPendingNoticeButton),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -631,7 +668,7 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
               width: double.infinity,
               child: FilledButton(
                 key: const Key('quick_auth_submit_button'),
-                onPressed: _submitting || _loadingInfo || info == null
+                onPressed: _submitting || _completed || _loadingInfo || info == null
                     ? null
                     : _submit,
                 child: _submitting

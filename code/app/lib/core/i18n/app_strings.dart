@@ -435,9 +435,6 @@ class AppStrings {
       isGerman ? '1-Click-Setup' : '1-Click Setup';
   String get landingSetupCustomButton =>
       isGerman ? 'Setup starten' : 'Start setup';
-  String get landingSetupHostedButton => isGerman
-      ? 'Setup starten (${ServerProfile.hostedPlatformUrl})'
-      : 'Start setup (${ServerProfile.hostedPlatformUrl})';
   String get landingCloseButton =>
       isGerman ? 'Landingpage schließen' : 'Close landing page';
   String get landingBackTooltip =>
@@ -496,6 +493,13 @@ class AppStrings {
       isGerman ? 'Wird eingerichtet …' : 'Setting up …';
   String get quickAuthLegalDialogClose => isGerman ? 'Schließen' : 'Close';
   String get quickAuthImprintLink => isGerman ? 'Impressum' : 'Imprint';
+  String get quickAuthPendingNoticeTitle => isGerman
+      ? 'E-Mail-Adresse bestätigen'
+      : 'Verify your email address';
+  String get quickAuthPendingNoticeBody => isGerman
+      ? 'Dein Konto und dieses Gerät wurden erstellt, aber deine E-Mail-Adresse ist noch nicht bestätigt. Bitte öffne den Bestätigungslink in deiner E-Mail — danach bist du im Backend automatisch angemeldet. Bitte erteile anschließend in den Einstellungen noch die benötigten Berechtigungen.'
+      : 'Your account and this device have been created, but your email address is not verified yet. Please open the verification link in your email — afterwards you will be signed in automatically in the backend. Next, please grant the required permissions in Settings.';
+  String get quickAuthPendingNoticeButton => isGerman ? 'Verstanden' : 'Got it';
   String get quickAuthServerUnloadedError => isGerman
       ? 'Bitte zuerst „Server laden“ tippen, um die Rechtstexte des geänderten Servers zu laden.'
       : 'Please tap "Load server" first to load the legal documents of the changed server.';

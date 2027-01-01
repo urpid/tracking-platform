@@ -10,7 +10,6 @@ class LandingPage extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback onStartQuickAuth;
   final VoidCallback onStartCustomSetup;
-  final VoidCallback onStartHostedSetup;
   final VoidCallback onClose;
 
   const LandingPage({
@@ -20,7 +19,6 @@ class LandingPage extends StatelessWidget {
     this.onBack,
     required this.onStartQuickAuth,
     required this.onStartCustomSetup,
-    required this.onStartHostedSetup,
     required this.onClose,
   });
 
@@ -207,16 +205,6 @@ class LandingPage extends StatelessWidget {
                         onPressed: onStartCustomSetup,
                         icon: const Icon(Icons.settings_outlined),
                         label: Text(s.landingSetupCustomButton),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.tonalIcon(
-                        key: const Key('landing_setup_hosted_button'),
-                        onPressed: onStartHostedSetup,
-                        icon: const Icon(Icons.cloud_outlined),
-                        label: Text(s.landingSetupHostedButton),
                       ),
                     ),
                     const SizedBox(height: 6),

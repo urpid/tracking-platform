@@ -229,7 +229,7 @@ void main() {
 
       final scrollable = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(
-        find.byKey(const Key('landing_setup_hosted_button')),
+        find.byKey(const Key('landing_setup_custom_button')),
         200.0,
         scrollable: scrollable,
       );
@@ -239,11 +239,11 @@ void main() {
       final customRect = tester.getRect(
         find.byKey(const Key('landing_setup_custom_button')),
       );
-      final hostedRect = tester.getRect(
-        find.byKey(const Key('landing_setup_hosted_button')),
-      );
       expect(quickAuthRect.top, lessThan(customRect.top));
-      expect(customRect.top, lessThan(hostedRect.top));
+      expect(
+        find.byKey(const Key('landing_setup_hosted_button')),
+        findsNothing,
+      );
 
       // First open generates a token, back out, second open generates a DIFFERENT token.
       await tester.ensureVisible(
@@ -306,7 +306,7 @@ void main() {
         '${ServerProfile.hostedPlatformUrl}/index.php?route=de/impressum',
       ]);
 
-      // Submit (Variant A, pending_verification): sets native cookies with HttpOnly/SameSite/Secure/Max-Age.
+      // Submit (pending_verification): sets native cookies and shows verification notice before closing to Settings tab.
       await tester.enterText(
         find.byKey(const Key('quick_auth_email_field')),
         'user@example.test',
@@ -332,17 +332,51 @@ void main() {
         'tracking_session=ses_test_token; Path=/; HttpOnly; SameSite=Lax; Secure',
         'tracking_session_activity=123.sig; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax; Secure',
       ]);
+
+      // Verification notice dialog is shown before closing QuickAuthPage/LandingPage; barrier tap cannot dismiss it.
       expect(
-        find.text('WEBVIEW:${ServerProfile.hostedPlatformUrl}'),
+        find.byKey(const Key('quick_auth_pending_notice_dialog')),
+        findsOneWidget,
+      );
+      expect(find.text('E-Mail-Adresse bestätigen'), findsOneWidget);
+      expect(find.textContaining('noch nicht bestätigt'), findsOneWidget);
+      expect(find.byKey(const Key('quick_auth_page')), findsOneWidget);
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('quick_auth_pending_notice_dialog')),
         findsOneWidget,
       );
 
-      // Because status was pending_verification, resuming checks pending session silently.
+      await tester.tap(
+        find.byKey(const Key('quick_auth_pending_notice_ok_button')),
+      );
+      await tester.pumpAndSettle();
+
+      // Now QuickAuthPage & LandingPage are closed and user lands on Settings tab (index 2) to grant permissions.
+      expect(find.byKey(const Key('quick_auth_page')), findsNothing);
+      expect(find.byKey(const Key('landing_page')), findsNothing);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
+      expect(find.text('Server-Verbindung'), findsOneWidget);
+
+      // Because status was pending_verification, resuming and switching to Backend tab check pending session silently.
       expect(pendingSessionChecks, 0);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(pendingSessionChecks, 1);
+
+      await tester.tap(find.text('Backend'));
+      await tester.pumpAndSettle();
+      expect(pendingSessionChecks, 2);
+      expect(
+        find.text('WEBVIEW:${ServerProfile.hostedPlatformUrl}'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -495,10 +529,23 @@ void main() {
       expect(savedProfile.autoStartOnBoot, isFalse);
       expect(await appState.getToken(savedProfile.id), generatedTokens[1]);
 
-      // Because status was 'active', AppLifecycleState.resumed STILL does zero WebView checks!
+      // Already active account skips pending-verification notice and lands directly on Settings tab (index 2).
+      expect(
+        find.byKey(const Key('quick_auth_pending_notice_dialog')),
+        findsNothing,
+      );
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
+      expect(find.text('Server-Verbindung'), findsOneWidget);
+
+      // Because status was 'active', AppLifecycleState.resumed and switching to Backend tab STILL do zero WebView checks!
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
+      await tester.tap(find.text('Backend'));
+      await tester.pumpAndSettle();
       expect(pendingSessionChecks, 0);
     },
   );

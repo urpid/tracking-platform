@@ -99,7 +99,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
                   result.status == 'pending_verification';
               _showLandingPage = false;
               _landingOpenedFromSettings = false;
-              _selectedIndex = 0;
+              _selectedIndex = 2;
             });
           },
         ),
@@ -107,10 +107,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
     );
   }
 
-  void _startSetupFromLanding({
-    String? prefilledServerUrl,
-    bool autoGenerateToken = false,
-  }) {
+  void _startSetupFromLanding({bool autoGenerateToken = false}) {
     setState(() {
       _awaitingQuickAuthVerification = false;
       _showLandingPage = false;
@@ -120,7 +117,6 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _profilesTabKey.currentState?.openProfileEditor(
-        initialServerUrl: prefilledServerUrl,
         autoGenerateToken: autoGenerateToken,
       );
     });
@@ -207,10 +203,6 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
                       onStartQuickAuth: _openQuickAuthFromLanding,
                       onStartCustomSetup: () =>
                           _startSetupFromLanding(autoGenerateToken: true),
-                      onStartHostedSetup: () => _startSetupFromLanding(
-                        prefilledServerUrl: ServerProfile.hostedPlatformUrl,
-                        autoGenerateToken: true,
-                      ),
                       onClose: _closeLanding,
                     ),
                   )
@@ -284,8 +276,13 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
                       ),
                       bottomNavigationBar: NavigationBar(
                         selectedIndex: _selectedIndex,
-                        onDestinationSelected: (index) =>
-                            setState(() => _selectedIndex = index),
+                        onDestinationSelected: (index) {
+                          setState(() => _selectedIndex = index);
+                          if (index == 0 && _awaitingQuickAuthVerification) {
+                            _backendTabKey.currentState
+                                ?.checkPendingVerificationSession();
+                          }
+                        },
                         destinations: <NavigationDestination>[
                           NavigationDestination(
                             icon: const Icon(Icons.public_outlined),

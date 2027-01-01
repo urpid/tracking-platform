@@ -695,8 +695,9 @@ void main() {
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.byKey(const Key('landing_close_button')), 200.0, scrollable: scrollable);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('landing_quick_auth_button')), findsOneWidget);
     expect(find.byKey(const Key('landing_setup_custom_button')), findsOneWidget);
-    expect(find.byKey(const Key('landing_setup_hosted_button')), findsOneWidget);
+    expect(find.byKey(const Key('landing_setup_hosted_button')), findsNothing);
     expect(find.byKey(const Key('landing_close_button')), findsOneWidget);
     expect(find.text('Landingpage schließen'), findsOneWidget);
 
@@ -711,74 +712,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome to Tracking Platform'), findsOneWidget);
     expect(find.text('Setup steps'), findsOneWidget);
-  });
-
-  testWidgets('Landingpage Option b öffnet Server-Dialog mit vorbefülltem https://tp.justweird.one', (
-    WidgetTester tester,
-  ) async {
-    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de', 'DE')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final prefs = await SharedPreferences.getInstance();
-    final repo = ProfileRepository(
-      preferences: prefs,
-      tokenStore: _FakeTokenStore(),
-    );
-    final appState = AppState(
-      repository: repo,
-      platform: _FakeTrackerPlatform(),
-    );
-    await appState.initialize();
-
-    await tester.pumpWidget(
-      TrackingPlatformApp(
-        appState: appState,
-        webViewBuilder: (context, profile) => const SizedBox.shrink(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await _tapLandingAction(tester, const Key('landing_setup_hosted_button'));
-
-    expect(find.byKey(const Key('landing_page')), findsNothing);
-    final urlField = tester.widget<TextField>(
-      find.descendant(
-        of: find.byKey(const Key('profile_url_field')),
-        matching: find.byType(TextField),
-      ),
-    );
-    expect(urlField.controller?.text, 'https://tp.justweird.one');
-
-    final tokenField = tester.widget<TextField>(
-      find.descendant(
-        of: find.byKey(const Key('profile_token_field')),
-        matching: find.byType(TextField),
-      ),
-    );
-    final generatedToken = tokenField.controller?.text ?? '';
-    expect(ServerProfile.isValidTokenFormat(generatedToken), isTrue);
-
-    final copyButton = tester.widget<IconButton>(
-      find.byKey(const Key('copy_token_button')),
-    );
-    expect(copyButton.onPressed, isNotNull);
-    expect(
-      find.text(
-        'Neues Token erzeugt. Tippe auf Speichern, um es zu übernehmen.',
-      ),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.byKey(const Key('save_profile_button')));
-    await tester.pumpAndSettle();
-
-    expect(appState.activeProfile?.serverUrl, 'https://tp.justweird.one');
-    expect(
-      await repo.getToken(appState.activeProfile!.id),
-      generatedToken,
-    );
-    expect(find.text('https://tp.justweird.one'), findsOneWidget);
   });
 
   testWidgets('Landingpage Option a öffnet Server-Dialog mit leerer URL und automatisch erzeugtem Token', (
