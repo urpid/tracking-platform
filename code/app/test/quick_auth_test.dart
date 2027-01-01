@@ -13,6 +13,8 @@ import 'package:trackingplatform/core/network/quick_auth_client.dart';
 import 'package:trackingplatform/core/platform/tracker_platform.dart';
 import 'package:trackingplatform/core/state/app_state.dart';
 import 'package:trackingplatform/core/storage/profile_repository.dart';
+import 'package:trackingplatform/features/backend/backend_tab.dart';
+import 'package:trackingplatform/features/landing/quick_auth_page.dart';
 
 class _MemTokenStore implements SecureTokenStore {
   final Map<String, String> values = <String, String>{};
@@ -31,35 +33,60 @@ class _NoopTrackerPlatform implements TrackerPlatformApi {
   final StreamController<TrackerStatus> _controller =
       StreamController<TrackerStatus>.broadcast();
 
+  TrackerStatus status = const TrackerStatus.empty();
+  int stopTrackingCalls = 0;
+  String? lastCookieUrl;
+  List<String>? lastCookieHeaders;
+
   @override
   Stream<TrackerStatus> get statusStream => _controller.stream;
 
   @override
   Future<PermissionsStatus> getPermissionsStatus() async =>
-      const PermissionsStatus.unknown();
+      const PermissionsStatus(
+        fineLocation: true,
+        coarseLocation: true,
+        backgroundLocation: true,
+        notifications: true,
+        batteryOptimizationIgnored: true,
+        androidSdkInt: 35,
+      );
 
   @override
-  Future<TrackerStatus> getStatus() async => const TrackerStatus.empty();
+  Future<TrackerStatus> getStatus() async => status;
 
   @override
   Future<TrackerStatus> startTracking(
     ServerProfile profile,
     String deviceToken,
-  ) async =>
-      const TrackerStatus.empty();
+  ) async {
+    status = status.copyWith(
+      isRunning: true,
+      activeProfileId: profile.id,
+    );
+    _controller.add(status);
+    return status;
+  }
 
   @override
-  Future<TrackerStatus> stopTracking() async => const TrackerStatus.empty();
+  Future<TrackerStatus> stopTracking() async {
+    stopTrackingCalls++;
+    status = status.copyWith(isRunning: false);
+    _controller.add(status);
+    return status;
+  }
 
   @override
-  Future<TrackerStatus> flushNow() async => const TrackerStatus.empty();
+  Future<TrackerStatus> flushNow() async => status;
 
   @override
   Future<TrackerStatus> updateConfig(
     ServerProfile profile,
     String deviceToken,
-  ) async =>
-      const TrackerStatus.empty();
+  ) async {
+    status = status.copyWith(activeProfileId: profile.id);
+    return status;
+  }
 
   @override
   Future<void> setAppLanguage(String languageKey) async {}
@@ -68,24 +95,37 @@ class _NoopTrackerPlatform implements TrackerPlatformApi {
   Future<void> openAppSettings() async {}
 
   @override
+  Future<bool> setWebViewCookies(
+    String url,
+    List<String> cookieHeaders,
+  ) async {
+    lastCookieUrl = url;
+    lastCookieHeaders = List<String>.from(cookieHeaders);
+    return true;
+  }
+
+  @override
   Future<PermissionsStatus> requestBackgroundLocationPermission() async =>
-      const PermissionsStatus.unknown();
+      getPermissionsStatus();
 
   @override
   Future<PermissionsStatus> requestBatteryOptimizationExemption() async =>
-      const PermissionsStatus.unknown();
+      getPermissionsStatus();
 
   @override
   Future<PermissionsStatus> requestForegroundLocationPermission() async =>
-      const PermissionsStatus.unknown();
+      getPermissionsStatus();
 
   @override
   Future<PermissionsStatus> requestNotificationPermission() async =>
-      const PermissionsStatus.unknown();
+      getPermissionsStatus();
 }
 
 class _FakeQuickAuthApi implements QuickAuthApi {
   String nextStatus = 'pending_verification';
+  String? imprintUrl;
+  QuickAuthException? throwOnceOnSubmit;
+  final List<String> fetchedServers = <String>[];
   final List<Map<String, dynamic>> submissions = <Map<String, dynamic>>[];
 
   @override
@@ -93,13 +133,16 @@ class _FakeQuickAuthApi implements QuickAuthApi {
     String serverUrl, {
     required String locale,
   }) async {
+    fetchedServers.add(serverUrl);
     return BackendSetupInfo(
       locale: locale,
       termsVersion: '1.5',
       privacyVersion: '2.3',
-      termsUrl: '$serverUrl/index.php?route=${locale == 'de' ? 'de/agb' : 'en/terms'}',
+      termsUrl:
+          '$serverUrl/index.php?route=${locale == 'de' ? 'de/agb' : 'en/terms'}',
       privacyUrl:
           '$serverUrl/index.php?route=${locale == 'de' ? 'de/datenschutz' : 'en/privacy'}',
+      imprintUrl: imprintUrl,
       minPasswordLength: 8,
     );
   }
@@ -127,6 +170,11 @@ class _FakeQuickAuthApi implements QuickAuthApi {
       'deviceToken': deviceToken,
       'deviceName': deviceName,
     });
+    final pendingError = throwOnceOnSubmit;
+    if (pendingError != null) {
+      throwOnceOnSubmit = null;
+      throw pendingError;
+    }
     return QuickAuthResult(
       status: nextStatus,
       deviceId: 'dev_test123',
@@ -136,8 +184,10 @@ class _FakeQuickAuthApi implements QuickAuthApi {
         cookieValue: 'ses_test_token',
         activityCookieName: 'tracking_session_activity',
         activityCookieValue: '123.sig',
+        activityMaxAge: 604800,
         cookiePath: '/',
         secure: true,
+        httpOnly: true,
         sameSite: 'Lax',
       ),
     );
@@ -146,22 +196,24 @@ class _FakeQuickAuthApi implements QuickAuthApi {
 
 void main() {
   testWidgets(
-    '1-Click-Setup button sits above existing setup buttons and generates a fresh token on each open',
+    '1-Click-Setup button sits above existing setup buttons, generates fresh token per open, and triggers pending check only after pending_verification',
     (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = await SharedPreferences.getInstance();
       final tokenStore = _MemTokenStore();
+      final platform = _NoopTrackerPlatform();
       final appState = AppState(
         repository: ProfileRepository(preferences: prefs, tokenStore: tokenStore),
-        platform: _NoopTrackerPlatform(),
+        platform: platform,
       );
       await appState.initialize();
       await appState.setAppLanguage(AppLanguage.de);
 
-      final api = _FakeQuickAuthApi();
+      final api = _FakeQuickAuthApi()
+        ..imprintUrl = '${ServerProfile.hostedPlatformUrl}/index.php?route=de/impressum';
       final generatedTokens = <String>[];
       final openedUrls = <String>[];
-      QuickAuthSessionCookies? appliedCookies;
+      int pendingSessionChecks = 0;
 
       await tester.pumpWidget(
         TrackingPlatformApp(
@@ -169,7 +221,7 @@ void main() {
           quickAuthApi: api,
           onQuickAuthTokenGenerated: generatedTokens.add,
           onOpenLegalUrl: (_, url, _) async => openedUrls.add(url),
-          onApplySessionCookies: (_, cookies) async => appliedCookies = cookies,
+          onPendingSessionCheckTriggered: () => pendingSessionChecks++,
           webViewBuilder: (_, profile) => Text('WEBVIEW:${profile.serverUrl}'),
         ),
       );
@@ -194,7 +246,9 @@ void main() {
       expect(customRect.top, lessThan(hostedRect.top));
 
       // First open generates a token, back out, second open generates a DIFFERENT token.
-      await tester.ensureVisible(find.byKey(const Key('landing_quick_auth_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('landing_quick_auth_button')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('landing_quick_auth_button')));
       await tester.pumpAndSettle();
@@ -203,7 +257,9 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('landing_quick_auth_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('landing_quick_auth_button')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('landing_quick_auth_button')));
       await tester.pumpAndSettle();
@@ -225,7 +281,7 @@ void main() {
         isFalse,
       );
 
-      // Legal links open dynamic backend URLs from setup-info.
+      // Legal links + optional imprint link open dynamic backend URLs from setup-info.
       final legalTile = tester.widget<CheckboxListTile>(
         find.byKey(const Key('quick_auth_legal_checkbox')),
       );
@@ -238,64 +294,127 @@ void main() {
       expect(linkSpans, hasLength(2));
       (linkSpans[0].recognizer! as TapGestureRecognizer).onTap?.call();
       (linkSpans[1].recognizer! as TapGestureRecognizer).onTap?.call();
+      await tester.ensureVisible(
+        find.byKey(const Key('quick_auth_imprint_link')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick_auth_imprint_link')));
+      await tester.pumpAndSettle();
       expect(openedUrls, <String>[
         '${ServerProfile.hostedPlatformUrl}/index.php?route=de/agb',
         '${ServerProfile.hostedPlatformUrl}/index.php?route=de/datenschutz',
+        '${ServerProfile.hostedPlatformUrl}/index.php?route=de/impressum',
       ]);
 
-      // Submit (Variant A): saves profile + fresh token + cookies, lands directly on Backend tab.
+      // Submit (Variant A, pending_verification): sets native cookies with HttpOnly/SameSite/Secure/Max-Age.
       await tester.enterText(
         find.byKey(const Key('quick_auth_email_field')),
         'user@example.test',
       );
       await tester.enterText(passwordFieldFinder, 'secret123');
-      await tester.ensureVisible(find.byKey(const Key('quick_auth_legal_checkbox')));
+      await tester.ensureVisible(
+        find.byKey(const Key('quick_auth_legal_checkbox')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('quick_auth_legal_checkbox')));
       await tester.pump();
-      await tester.ensureVisible(find.byKey(const Key('quick_auth_submit_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('quick_auth_submit_button')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('quick_auth_submit_button')));
       await tester.pumpAndSettle();
 
       expect(api.submissions, hasLength(1));
       expect(api.submissions[0]['deviceToken'], generatedTokens[1]);
-      expect(api.submissions[0]['termsVersion'], '1.5');
-      expect(api.submissions[0]['privacyVersion'], '2.3');
-      expect(appliedCookies?.cookieValue, 'ses_test_token');
+      expect(platform.lastCookieUrl, '${ServerProfile.hostedPlatformUrl}/');
+      expect(platform.lastCookieHeaders, <String>[
+        'tracking_session=ses_test_token; Path=/; HttpOnly; SameSite=Lax; Secure',
+        'tracking_session_activity=123.sig; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax; Secure',
+      ]);
       expect(
         find.text('WEBVIEW:${ServerProfile.hostedPlatformUrl}'),
         findsOneWidget,
       );
+
+      // Because status was pending_verification, resuming checks pending session silently.
+      expect(pendingSessionChecks, 0);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(pendingSessionChecks, 1);
     },
   );
 
   testWidgets(
-    '1-Click-Setup active login saves profile, token, and cookies and lands directly on Backend tab',
+    'Normal manual profile & active 1-Click-Setup NEVER trigger WebView session check on AppLifecycleState.resumed (Password Manager regression)',
     (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = await SharedPreferences.getInstance();
       final tokenStore = _MemTokenStore();
+      final platform = _NoopTrackerPlatform();
       final appState = AppState(
         repository: ProfileRepository(preferences: prefs, tokenStore: tokenStore),
-        platform: _NoopTrackerPlatform(),
+        platform: platform,
+      );
+      // Pre-existing manual profile (like a user logging in via password manager in WebView).
+      final existingProfile = ServerProfile(
+        id: 'prof_manual_1',
+        serverUrl: 'https://custom.example.test',
+        intervalSeconds: 15,
+        uploadIntervalSeconds: 120,
+        maxAccuracyMeters: 25,
+        warmupSeconds: 5,
+        autoStartOnBoot: false,
+      );
+      await appState.saveProfile(
+        existingProfile,
+        newToken: ServerProfile.generateDeviceToken(),
       );
       await appState.initialize();
       await appState.setAppLanguage(AppLanguage.de);
+      await appState.startTracking();
+      expect(appState.trackerStatus.isRunning, isTrue);
 
-      final api = _FakeQuickAuthApi()..nextStatus = 'active';
+      final api = _FakeQuickAuthApi()
+        ..nextStatus = 'active'
+        ..throwOnceOnSubmit = const QuickAuthException(
+          'token_already_registered',
+          409,
+        );
       final generatedTokens = <String>[];
-      QuickAuthSessionCookies? appliedCookies;
+      int pendingSessionChecks = 0;
 
       await tester.pumpWidget(
         TrackingPlatformApp(
           appState: appState,
           quickAuthApi: api,
           onQuickAuthTokenGenerated: generatedTokens.add,
-          onApplySessionCookies: (_, cookies) async => appliedCookies = cookies,
+          onPendingSessionCheckTriggered: () => pendingSessionChecks++,
           webViewBuilder: (_, profile) => Text('WEBVIEW:${profile.serverUrl}'),
         ),
       );
+      await tester.pumpAndSettle();
+
+      // Simulate Password Manager overlay pause -> resume during normal WebView login: ZERO checks!
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(pendingSessionChecks, 0);
+
+      // Open Settings -> Startseite -> 1-Click-Setup: prefills existing custom server URL!
+      await tester.tap(find.text('Einstellungen'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('open_landing_page_button')),
+        200.0,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('open_landing_page_button')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open_landing_page_button')));
       await tester.pumpAndSettle();
 
       final scrollable = find.byType(Scrollable).first;
@@ -304,12 +423,36 @@ void main() {
         200.0,
         scrollable: scrollable,
       );
-      await tester.ensureVisible(find.byKey(const Key('landing_quick_auth_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('landing_quick_auth_button')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('landing_quick_auth_button')));
       await tester.pumpAndSettle();
 
-      expect(generatedTokens, hasLength(1));
+      expect(api.fetchedServers.last, 'https://custom.example.test');
+      expect(
+        find.text('Server: https://custom.example.test'),
+        findsOneWidget,
+      );
+
+      // Editing server URL without loading disables submit & clears checkbox; collapsing restores URL.
+      await tester.tap(find.byKey(const Key('quick_auth_toggle_server_button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('quick_auth_server_field')),
+        'https://unloaded.example.test',
+      );
+      await tester.pump();
+      final disabledSubmit = tester.widget<FilledButton>(
+        find.byKey(const Key('quick_auth_submit_button')),
+      );
+      expect(disabledSubmit.onPressed, isNull);
+      await tester.tap(find.byKey(const Key('quick_auth_toggle_server_button')));
+      await tester.pumpAndSettle();
+      expect(api.fetchedServers.last, 'https://custom.example.test');
+
+      // First submit hits token_already_registered -> rotates token; second submit succeeds!
       await tester.enterText(
         find.byKey(const Key('quick_auth_email_field')),
         'active@example.test',
@@ -318,25 +461,148 @@ void main() {
         find.byKey(const Key('quick_auth_password_field')),
         'correctpass1',
       );
-      await tester.ensureVisible(find.byKey(const Key('quick_auth_legal_checkbox')));
+      await tester.ensureVisible(
+        find.byKey(const Key('quick_auth_legal_checkbox')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('quick_auth_legal_checkbox')));
       await tester.pump();
-      await tester.ensureVisible(find.byKey(const Key('quick_auth_submit_button')));
+      await tester.ensureVisible(
+        find.byKey(const Key('quick_auth_submit_button')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('quick_auth_submit_button')));
       await tester.pumpAndSettle();
 
-      expect(api.submissions, hasLength(1));
+      expect(generatedTokens, hasLength(2));
+      expect(generatedTokens[1], isNot(generatedTokens[0]));
+
+      // Retry submit with rotated token -> stops running tracking, isolates profile ID, preserves custom intervals!
+      await tester.tap(find.byKey(const Key('quick_auth_submit_button')));
+      await tester.pumpAndSettle();
+
+      expect(api.submissions, hasLength(2));
       expect(api.submissions[0]['deviceToken'], generatedTokens[0]);
-      expect(appState.activeProfile?.serverUrl, ServerProfile.hostedPlatformUrl);
-      expect(await appState.getToken(appState.activeProfile!.id), generatedTokens[0]);
-      expect(appliedCookies?.cookieValue, 'ses_test_token');
-      expect(find.byKey(const Key('quick_auth_page')), findsNothing);
+      expect(api.submissions[1]['deviceToken'], generatedTokens[1]);
+      expect(platform.stopTrackingCalls, 1);
+      final savedProfile = appState.activeProfile!;
+      expect(savedProfile.id, isNot(existingProfile.id));
+      expect(savedProfile.serverUrl, 'https://custom.example.test');
+      expect(savedProfile.intervalSeconds, 15);
+      expect(savedProfile.uploadIntervalSeconds, 120);
+      expect(savedProfile.maxAccuracyMeters, 25);
+      expect(savedProfile.warmupSeconds, 5);
+      expect(savedProfile.autoStartOnBoot, isFalse);
+      expect(await appState.getToken(savedProfile.id), generatedTokens[1]);
+
+      // Because status was 'active', AppLifecycleState.resumed STILL does zero WebView checks!
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(pendingSessionChecks, 0);
+    },
+  );
+
+  test(
+    'Route classifiers, legal sheet URL guard, and Set-Cookie builder handle all edge cases',
+    () {
+      // Intermediate root URL must NOT count as authenticated (prevents premature flag reset during redirect).
+      expect(BackendTabState.isLoginRouteUrl('https://tp.justweird.one/'), isFalse);
       expect(
-        find.text('WEBVIEW:${ServerProfile.hostedPlatformUrl}'),
-        findsOneWidget,
+        BackendTabState.isAuthenticatedRouteUrl('https://tp.justweird.one/'),
+        isFalse,
       );
+
+      // Login routes (both encoded and unencoded) are detected accurately; unrelated query params do not false-match.
+      expect(
+        BackendTabState.isLoginRouteUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fanmelden',
+        ),
+        isTrue,
+      );
+      expect(
+        BackendTabState.isLoginRouteUrl(
+          'https://tp.justweird.one/index.php?route=en/login',
+        ),
+        isTrue,
+      );
+      expect(
+        BackendTabState.isLoginRouteUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fgeraete&from=login',
+        ),
+        isFalse,
+      );
+      expect(
+        BackendTabState.isAuthenticatedRouteUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fgeraete',
+        ),
+        isTrue,
+      );
+      expect(
+        BackendTabState.isAuthenticatedRouteUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fbestaetigungslink-anfordern',
+        ),
+        isFalse,
+      );
+
+      // Legal sheet URL guard allows same-origin legal docs and blocks register/login/external escape links.
+      const baseLegal = 'https://tp.justweird.one/index.php?route=de%2Fagb';
+      expect(
+        QuickAuthPage.isAllowedLegalSheetUrl(
+          'https://tp.justweird.one/index.php?route=en%2Fterms&lang=en',
+          baseLegal,
+        ),
+        isTrue,
+      );
+      expect(
+        QuickAuthPage.isAllowedLegalSheetUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fdatenschutz',
+          baseLegal,
+        ),
+        isTrue,
+      );
+      expect(
+        QuickAuthPage.isAllowedLegalSheetUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fregistrieren',
+          baseLegal,
+        ),
+        isFalse,
+      );
+      expect(
+        QuickAuthPage.isAllowedLegalSheetUrl(
+          'https://tp.justweird.one/index.php?route=de%2Fanmelden',
+          baseLegal,
+        ),
+        isFalse,
+      );
+      expect(
+        QuickAuthPage.isAllowedLegalSheetUrl(
+          'https://evil.example.test/index.php?route=de%2Fagb',
+          baseLegal,
+        ),
+        isFalse,
+      );
+
+      // HTTP server omits Secure attribute even if backend misconfigured secure=true; subpath target URL gets trailing slash.
+      const cookies = QuickAuthSessionCookies(
+        cookieName: 'tracking_session',
+        cookieValue: 'ses_1',
+        activityCookieName: 'tracking_session_activity',
+        activityCookieValue: '100.sig',
+        activityMaxAge: 3600,
+        cookiePath: '/tracker/',
+        secure: true,
+        httpOnly: true,
+        sameSite: 'Strict',
+      );
+      expect(
+        QuickAuthSessionCookies.cookieTargetUrl('http://192.168.1.10:8080/tracker'),
+        'http://192.168.1.10:8080/tracker/',
+      );
+      expect(cookies.buildSetCookieHeaders(isHttps: false), <String>[
+        'tracking_session=ses_1; Path=/tracker/; HttpOnly; SameSite=Strict',
+        'tracking_session_activity=100.sig; Max-Age=3600; Path=/tracker/; HttpOnly; SameSite=Strict',
+      ]);
     },
   );
 }

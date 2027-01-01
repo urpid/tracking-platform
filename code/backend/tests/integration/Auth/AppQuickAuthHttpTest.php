@@ -331,9 +331,40 @@ final class AppQuickAuthHttpTest extends DatabaseTestCase
         $loginData = $this->decodeJson($login->body);
         self::assertSame('active', $loginData['status']);
         self::assertSame('Phone 2', $loginData['device']['name']);
+        self::assertTrue($loginData['session']['httponly']);
+        self::assertSame(604800, $loginData['session']['activity_max_age']);
         self::assertNotNull($this->sessions->authenticate($loginData['session']['cookie_value']));
 
-        // Third device hits device_limit (configured to 2).
+        // Network-drop retry with the SAME device_token for the SAME active user succeeds idempotently (even at device_limit = 2).
+        $retrySameToken = $this->postQuickAuth([
+            'email' => 'active@example.test',
+            'password' => 'correctpass1',
+            'accepted_legal' => true,
+            'terms_version' => '1.2',
+            'privacy_version' => '2.1',
+            'locale' => 'en',
+            'device_token' => $secondToken,
+            'device_name' => 'Phone 2 Retry',
+        ]);
+        self::assertSame(200, $retrySameToken->status);
+        $retryData = $this->decodeJson($retrySameToken->body);
+        self::assertSame($loginData['device']['id'], $retryData['device']['id']);
+        self::assertSame('Phone 2', $retryData['device']['name']);
+
+        // Another user trying to claim an active user's existing token gets 409 token_already_registered.
+        $foreign = $this->postQuickAuth([
+            'email' => 'foreign@example.test',
+            'password' => 'foreignpass1',
+            'accepted_legal' => true,
+            'terms_version' => '1.2',
+            'privacy_version' => '2.1',
+            'locale' => 'en',
+            'device_token' => $secondToken,
+        ]);
+        self::assertSame(409, $foreign->status);
+        self::assertSame('token_already_registered', $this->decodeJson($foreign->body)['error']);
+
+        // Third distinct device hits device_limit (configured to 2).
         $limit = $this->postQuickAuth([
             'email' => 'active@example.test',
             'password' => 'correctpass1',

@@ -131,6 +131,13 @@ class _FakeTrackerPlatform implements TrackerPlatformApi {
   @override
   Future<PermissionsStatus> requestNotificationPermission() async =>
       currentPerms;
+
+  @override
+  Future<bool> setWebViewCookies(
+    String url,
+    List<String> cookieHeaders,
+  ) async =>
+      true;
 }
 
 Future<void> _tapLandingAction(WidgetTester tester, Key key) async {

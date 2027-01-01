@@ -11,7 +11,7 @@ import '../../core/state/app_state.dart';
 class ProfilesTab extends StatefulWidget {
   static const String _appVersion = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '0.0.12',
+    defaultValue: '0.0.14',
   );
 
   final AppState state;

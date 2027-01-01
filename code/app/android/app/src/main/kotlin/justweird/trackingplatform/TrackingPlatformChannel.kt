@@ -61,6 +61,7 @@ class TrackingPlatformChannel(
             "requestNotificationPermission" -> handleRequestNotificationPermission(result)
             "requestBatteryOptimizationExemption" -> handleRequestBatteryExemption(result)
             "openAppSettings" -> handleOpenAppSettings(result)
+            "setWebViewCookies" -> handleSetWebViewCookies(call, result)
             else -> result.notImplemented()
         }
     }
@@ -358,6 +359,39 @@ class TrackingPlatformChannel(
         }
         activity.startActivity(intent)
         result.success(null)
+    }
+
+    private fun handleSetWebViewCookies(call: MethodCall, result: MethodChannel.Result) {
+        val url = (call.argument<String>("url") ?: "").trim()
+        val cookies = call.argument<List<*>>("cookies")
+            ?.mapNotNull { it as? String }
+            ?.filter { it.isNotBlank() }
+            .orEmpty()
+        if (url.isEmpty()) {
+            result.error("INVALID_URL", "URL fehlt.", null)
+            return
+        }
+        val cookieManager = android.webkit.CookieManager.getInstance()
+        cookieManager.setAcceptCookie(true)
+        if (cookies.isEmpty()) {
+            cookieManager.flush()
+            result.success(true)
+            return
+        }
+        var remaining = cookies.size
+        var allAccepted = true
+        for (cookieHeader in cookies) {
+            cookieManager.setCookie(url, cookieHeader) { accepted ->
+                if (accepted != true) {
+                    allAccepted = false
+                }
+                remaining -= 1
+                if (remaining <= 0) {
+                    cookieManager.flush()
+                    result.success(allAccepted)
+                }
+            }
+        }
     }
 
     private fun readPermissionsMap(): Map<String, Any> {

@@ -19,6 +19,7 @@ class TrackingPlatformApp extends StatefulWidget {
   final QuickAuthLegalUrlOpener? onOpenLegalUrl;
   final QuickAuthCookieApplier? onApplySessionCookies;
   final ValueChanged<String>? onQuickAuthTokenGenerated;
+  final VoidCallback? onPendingSessionCheckTriggered;
 
   const TrackingPlatformApp({
     super.key,
@@ -28,6 +29,7 @@ class TrackingPlatformApp extends StatefulWidget {
     this.onOpenLegalUrl,
     this.onApplySessionCookies,
     this.onQuickAuthTokenGenerated,
+    this.onPendingSessionCheckTriggered,
   });
 
   @override
@@ -44,6 +46,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
   bool _landingInitialized = false;
   bool _showLandingPage = false;
   bool _landingOpenedFromSettings = false;
+  bool _awaitingQuickAuthVerification = false;
 
   @override
   void initState() {
@@ -61,7 +64,9 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       widget.appState.refreshNativeState();
-      _backendTabKey.currentState?.reloadIfOnLoginPage();
+      if (_awaitingQuickAuthVerification) {
+        _backendTabKey.currentState?.checkPendingVerificationSession();
+      }
     }
   }
 
@@ -75,17 +80,23 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
   void _openQuickAuthFromLanding() {
     final navigator = _navigatorKey.currentState;
     if (navigator == null) return;
+    final initialUrl =
+        widget.appState.activeProfile?.serverUrl ??
+        ServerProfile.hostedPlatformUrl;
     navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => QuickAuthPage(
           appState: widget.appState,
           api: widget.quickAuthApi ?? const HttpQuickAuthClient(),
+          initialServerUrl: initialUrl,
           onOpenLegalUrl: widget.onOpenLegalUrl,
           onApplySessionCookies: widget.onApplySessionCookies,
           onTokenGenerated: widget.onQuickAuthTokenGenerated,
-          onCompleted: () {
+          onCompleted: (result) {
             if (!mounted) return;
             setState(() {
+              _awaitingQuickAuthVerification =
+                  result.status == 'pending_verification';
               _showLandingPage = false;
               _landingOpenedFromSettings = false;
               _selectedIndex = 0;
@@ -101,6 +112,7 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
     bool autoGenerateToken = false,
   }) {
     setState(() {
+      _awaitingQuickAuthVerification = false;
       _showLandingPage = false;
       _landingOpenedFromSettings = false;
       _selectedIndex = 2;
@@ -141,6 +153,10 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
         if (widget.appState.isInitialized && !_landingInitialized) {
           _landingInitialized = true;
           _showLandingPage = widget.appState.activeProfile == null;
+        }
+        if (widget.appState.activeProfile == null &&
+            _awaitingQuickAuthVerification) {
+          _awaitingQuickAuthVerification = false;
         }
         final strings = AppStrings.resolveLocales(
           widget.appState.appLanguage,
@@ -244,6 +260,15 @@ class _TrackingPlatformAppState extends State<TrackingPlatformApp>
                             onOpenProfilesTab: () =>
                                 setState(() => _selectedIndex = 2),
                             webViewBuilder: widget.webViewBuilder,
+                            onPendingVerificationResolved: () {
+                              if (_awaitingQuickAuthVerification && mounted) {
+                                setState(
+                                  () => _awaitingQuickAuthVerification = false,
+                                );
+                              }
+                            },
+                            onPendingSessionCheckTriggered:
+                                widget.onPendingSessionCheckTriggered,
                           ),
                           TrackerTab(
                             state: widget.appState,

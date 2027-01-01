@@ -145,6 +145,20 @@ final class SessionServiceTest extends TestCase
         self::assertNotNull($service->authenticate($credentials->token));
     }
 
+    public function testExpiredPendingVerificationSessionIsRevokedOnAuthenticate(): void
+    {
+        $store = new InMemorySessionStore();
+        $clock = new FrozenClock($this->time('2026-10-15 12:00:00.000'));
+        $status = new TestSessionUserStatus(false, true);
+        $service = new SessionService($store, $clock, $this->configuration(), new TokenService(), str_repeat('k', 32), 300, $status);
+        $credentials = $service->create(7);
+
+        $clock->advance('PT12H');
+        self::assertFalse($service->isPendingVerificationSession($credentials->token));
+        self::assertNull($service->authenticate($credentials->token));
+        self::assertSame('expired', $store->records[0]->revocationReason);
+    }
+
     public function testCookiePolicyIsReturnedForTheHttpAdapter(): void
     {
         $service = $this->service(new InMemorySessionStore());

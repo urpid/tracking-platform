@@ -173,14 +173,28 @@ final class AppQuickAuthService
                     $this->store->addLegalConsent($locked->id, 'privacy', $this->legal->privacyVersion, 'app_quick_auth', $txNow);
                 }
                 try {
-                    if ($this->devices->countOwnedDevicesForUpdate($locked->id) >= $this->limits->devicesPerPrivateAccount) {
-                        throw new AuthException('device_limit');
-                    }
+                    $ownedCount = $this->devices->countOwnedDevicesForUpdate($locked->id);
                 } catch (DeviceException) {
                     throw new AuthException('invalid_credentials');
                 }
-                if ($this->devices->tokenByHash($tokenHash) !== null) {
-                    throw new AuthException('token_already_registered');
+                $existingToken = $this->devices->tokenByHash($tokenHash);
+                if ($existingToken !== null) {
+                    $rawDeviceId = $existingToken['device_id'] ?? null;
+                    $existingDeviceId = is_int($rawDeviceId)
+                        ? $rawDeviceId
+                        : (is_string($rawDeviceId) && ctype_digit($rawDeviceId) ? (int) $rawDeviceId : 0);
+                    $existingDevice = ($existingToken['status'] ?? null) === 'active' && $existingDeviceId > 0
+                        ? $this->devices->findById($existingDeviceId)
+                        : null;
+                    if ($existingDevice === null || $existingDevice->ownerUserId !== $locked->id) {
+                        throw new AuthException('token_already_registered');
+                    }
+                    $session = $this->sessions->create($locked->id);
+
+                    return ['status' => 'active', 'device' => $existingDevice, 'session' => $session];
+                }
+                if ($ownedCount >= $this->limits->devicesPerPrivateAccount) {
+                    throw new AuthException('device_limit');
                 }
                 $device = $this->devices->insert($locked->id, null, $deviceName, null, $txNow);
                 $this->devices->insertToken($device->id, 1, $this->tokens->prefix($deviceToken), $tokenHash, $txNow);

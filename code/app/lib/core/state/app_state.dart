@@ -301,6 +301,10 @@ class AppState extends ChangeNotifier {
     await _platform.openAppSettings();
   }
 
+  Future<bool> setWebViewCookies(String url, List<String> cookieHeaders) {
+    return _platform.setWebViewCookies(url, cookieHeaders);
+  }
+
   Future<void> _syncConfigToNative(ServerProfile profile, String token) async {
     try {
       _trackerStatus = await _platform.updateConfig(profile, token);

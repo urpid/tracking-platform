@@ -495,6 +495,10 @@ class AppStrings {
   String get quickAuthSavingLabel =>
       isGerman ? 'Wird eingerichtet …' : 'Setting up …';
   String get quickAuthLegalDialogClose => isGerman ? 'Schließen' : 'Close';
+  String get quickAuthImprintLink => isGerman ? 'Impressum' : 'Imprint';
+  String get quickAuthServerUnloadedError => isGerman
+      ? 'Bitte zuerst „Server laden“ tippen, um die Rechtstexte des geänderten Servers zu laden.'
+      : 'Please tap "Load server" first to load the legal documents of the changed server.';
 
   String translateQuickAuthError(String code) {
     return switch (code) {
@@ -526,6 +530,9 @@ class AppStrings {
       'mail_delivery' => isGerman
           ? 'Die Bestätigungs-E-Mail konnte gerade nicht versendet werden. Bitte später erneut versuchen.'
           : 'The verification email could not be sent right now. Please try again later.',
+      'setup_required' || 'maintenance' => isGerman
+          ? 'Der Server befindet sich im Wartungsmodus oder ist noch nicht eingerichtet.'
+          : 'The server is currently under maintenance or not set up yet.',
       'network_error' => isGerman
           ? 'Backend nicht erreichbar. Bitte Verbindung und Server-URL prüfen.'
           : 'Backend unreachable. Please check your connection and server URL.',

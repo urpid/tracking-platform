@@ -82,15 +82,18 @@ final class SessionService
         if ($record->isRevoked()) {
             return null;
         }
+        $lastActivityAt = $this->activityTime($token, $activityCookie, $record, $now);
+        $logicalIdleExpiresAt = $this->idleExpiry($lastActivityAt, $record->absoluteExpiresAt);
+        $isExpired = $now >= $record->absoluteExpiresAt || $now >= $logicalIdleExpiresAt;
         if ($this->userStatus !== null && !$this->userStatus->isSessionUserUsable($record->userId)) {
             if (!$this->userStatus->isSessionUserPendingVerification($record->userId)) {
                 $this->store->revokeSession($record->id, 'account_unusable', $now);
+            } elseif ($isExpired) {
+                $this->store->revokeSession($record->id, 'expired', $now);
             }
             return null;
         }
-        $lastActivityAt = $this->activityTime($token, $activityCookie, $record, $now);
-        $logicalIdleExpiresAt = $this->idleExpiry($lastActivityAt, $record->absoluteExpiresAt);
-        if ($now >= $record->absoluteExpiresAt || $now >= $logicalIdleExpiresAt) {
+        if ($isExpired) {
             $this->store->revokeSession($record->id, 'expired', $now);
             return null;
         }

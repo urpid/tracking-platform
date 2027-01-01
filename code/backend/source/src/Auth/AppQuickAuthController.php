@@ -145,8 +145,10 @@ final class AppQuickAuthController
                 'cookie_value' => $cookie['value'],
                 'activity_cookie_name' => $this->sessions->activityCookieName(),
                 'activity_cookie_value' => $this->sessions->activityCookie($credentials->token),
+                'activity_max_age' => $this->sessionConfiguration->idleTimeoutSeconds,
                 'cookie_path' => $cookie['path'],
                 'secure' => $cookie['secure'],
+                'httponly' => $cookie['httponly'],
                 'samesite' => $this->sessionConfiguration->cookieSameSite,
             ],
         ], $httpStatus)->withHeader('Cache-Control', 'private, no-store');

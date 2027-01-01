@@ -21,9 +21,34 @@ typedef QuickAuthCookieApplier = Future<void> Function(
 /// Schlanke 1-Click-Setup-Maske (E-Mail, 1 Passwortfeld mit Ein-/Ausblenden, Backend-Legal-Links).
 /// Erzeugt bei jedem neuen Öffnen sofort ein frisches `dvt_`-Device-Token.
 class QuickAuthPage extends StatefulWidget {
+  static const Set<String> _legalRoutes = <String>{
+    'de/agb',
+    'en/terms',
+    'de/datenschutz',
+    'en/privacy',
+    'de/impressum',
+    'en/imprint',
+  };
+
+  /// Erlaubt im Rechtstext-Bottom-Sheet ausschließlich Rechtstext-Routen desselben Ursprungs.
+  static bool isAllowedLegalSheetUrl(String rawUrl, String initialUrl) {
+    final target = Uri.tryParse(rawUrl);
+    final base = Uri.tryParse(initialUrl);
+    if (target == null || base == null || !target.hasScheme || !base.hasScheme) {
+      return false;
+    }
+    if (target.scheme.toLowerCase() != base.scheme.toLowerCase() ||
+        target.host.toLowerCase() != base.host.toLowerCase() ||
+        target.port != base.port) {
+      return false;
+    }
+    final route = (target.queryParameters['route'] ?? '').trim().toLowerCase();
+    return _legalRoutes.contains(route);
+  }
+
   final AppState appState;
   final QuickAuthApi api;
-  final VoidCallback onCompleted;
+  final ValueChanged<QuickAuthResult> onCompleted;
   final String initialServerUrl;
   final QuickAuthLegalUrlOpener? onOpenLegalUrl;
   final QuickAuthCookieApplier? onApplySessionCookies;
@@ -51,8 +76,10 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
   final TapGestureRecognizer _termsRecognizer = TapGestureRecognizer();
   final TapGestureRecognizer _privacyRecognizer = TapGestureRecognizer();
 
-  late final String _deviceToken;
+  late String _deviceToken;
   late String _serverUrl;
+  int _infoRequestSerial = 0;
+  int _profileIdCounter = 0;
   bool _showServerEditor = false;
   bool _obscurePassword = true;
   bool _acceptedLegal = false;
@@ -94,19 +121,24 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
   }
 
   Future<void> _loadSetupInfo() async {
+    final requestId = ++_infoRequestSerial;
     final s = AppStringsScope.of(context);
     final normalized = ServerProfile.normalizeServerUrl(_serverController.text);
     if (normalized == null) {
       setState(() {
         _setupInfo = null;
+        _acceptedLegal = false;
         _loadingInfo = false;
         _infoError = s.backendUrlInvalid;
       });
       return;
     }
 
+    _serverController.text = normalized;
     setState(() {
       _serverUrl = normalized;
+      _setupInfo = null;
+      _acceptedLegal = false;
       _loadingInfo = true;
       _infoError = null;
       _formError = null;
@@ -117,26 +149,65 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
         normalized,
         locale: s.isGerman ? 'de' : 'en',
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _infoRequestSerial) return;
       setState(() {
         _setupInfo = info;
         _loadingInfo = false;
         _acceptedLegal = false;
       });
     } on QuickAuthException catch (exc) {
-      if (!mounted) return;
+      if (!mounted || requestId != _infoRequestSerial) return;
       setState(() {
         _setupInfo = null;
         _loadingInfo = false;
         _infoError = s.translateQuickAuthError(exc.code);
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || requestId != _infoRequestSerial) return;
       setState(() {
         _setupInfo = null;
         _loadingInfo = false;
         _infoError = s.quickAuthInfoLoadError;
       });
+    }
+  }
+
+  void _toggleServerEditor() {
+    if (_submitting) return;
+    if (_showServerEditor) {
+      final typedNormalized = ServerProfile.normalizeServerUrl(
+        _serverController.text,
+      );
+      final needsRestore = typedNormalized != _serverUrl;
+      setState(() {
+        _showServerEditor = false;
+        if (needsRestore) {
+          _serverController.text = _serverUrl;
+          _infoError = null;
+          _formError = null;
+        }
+      });
+      if ((needsRestore || _setupInfo == null) && !_loadingInfo) {
+        _loadSetupInfo();
+      }
+      return;
+    }
+    setState(() => _showServerEditor = true);
+  }
+
+  void _onServerTextChanged(String raw) {
+    final normalized = ServerProfile.normalizeServerUrl(raw);
+    if (normalized != _serverUrl) {
+      if (_setupInfo != null || _acceptedLegal || _infoError != null) {
+        setState(() {
+          _setupInfo = null;
+          _acceptedLegal = false;
+          _infoError = null;
+          _formError = null;
+        });
+      }
+    } else if (_setupInfo == null && !_loadingInfo) {
+      _loadSetupInfo();
     }
   }
 
@@ -173,6 +244,16 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
     }
     final uri = Uri.tryParse(serverUrl);
     if (uri == null || uri.host.isEmpty) return;
+    final isHttps = uri.scheme.toLowerCase() == 'https';
+    final headers = session.buildSetCookieHeaders(isHttps: isHttps);
+    final targetUrl = QuickAuthSessionCookies.cookieTargetUrl(serverUrl);
+    if (targetUrl.isNotEmpty && headers.isNotEmpty) {
+      final appliedNatively = await widget.appState.setWebViewCookies(
+        targetUrl,
+        headers,
+      );
+      if (appliedNatively) return;
+    }
     final manager = WebViewCookieManager();
     final path = session.cookiePath.isEmpty ? '/' : session.cookiePath;
     if (session.cookieName.isNotEmpty && session.cookieValue.isNotEmpty) {
@@ -198,27 +279,37 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
     }
   }
 
-  ServerProfile _buildOrReuseProfile(String normalizedUrl) {
-    for (final existing in widget.appState.profiles) {
-      if (ServerProfile.normalizeServerUrl(existing.serverUrl) ==
-          normalizedUrl) {
-        return existing;
-      }
+  /// Erzeugt immer eine neue `profile.id` für das neue Gerät (damit keine gepufferten
+  /// Alt-Positionen aus `TrackingQueueDatabase` übertragen werden) und übernimmt bestehende Intervalle.
+  ServerProfile _buildFreshProfilePreservingSettings(String normalizedUrl) {
+    final previous = widget.appState.activeProfile;
+    String nextId;
+    do {
+      _profileIdCounter++;
+      nextId =
+          'prof_${DateTime.now().microsecondsSinceEpoch}_$_profileIdCounter';
+    } while (previous != null && previous.id == nextId);
+
+    if (previous != null) {
+      return previous.copyWith(id: nextId, serverUrl: normalizedUrl);
     }
-    return ServerProfile(
-      id: 'prof_${DateTime.now().microsecondsSinceEpoch}',
-      serverUrl: normalizedUrl,
-    );
+    return ServerProfile(id: nextId, serverUrl: normalizedUrl);
   }
 
   Future<void> _submit() async {
     if (_submitting) return;
-    if (_showServerEditor &&
-        ServerProfile.normalizeServerUrl(_serverController.text) != _serverUrl) {
-      await _loadSetupInfo();
+    final s = AppStringsScope.of(context);
+    final typedNormalized = ServerProfile.normalizeServerUrl(
+      _serverController.text,
+    );
+    if (typedNormalized == null) {
+      setState(() => _formError = s.backendUrlInvalid);
       return;
     }
-    final s = AppStringsScope.of(context);
+    if (typedNormalized != _serverUrl) {
+      setState(() => _formError = s.quickAuthServerUnloadedError);
+      return;
+    }
     final info = _setupInfo;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -259,13 +350,15 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
         deviceName: _generateDeviceNameUtc(),
       );
 
-      final profile = _buildOrReuseProfile(_serverUrl);
+      if (widget.appState.trackerStatus.isRunning) {
+        await widget.appState.stopTracking();
+      }
+      final profile = _buildFreshProfilePreservingSettings(_serverUrl);
       await widget.appState.saveProfile(profile, newToken: _deviceToken);
-      await widget.appState.selectProfile(profile.id);
       await _applyCookies(_serverUrl, result.session);
       if (!mounted) return;
       Navigator.of(context).pop();
-      widget.onCompleted();
+      widget.onCompleted(result);
     } on QuickAuthException catch (exc) {
       if (!mounted) return;
       if (exc.code == 'legal_consent_required') {
@@ -276,6 +369,10 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
         });
         await _loadSetupInfo();
         return;
+      }
+      if (exc.code == 'token_already_registered') {
+        _deviceToken = ServerProfile.generateDeviceToken();
+        widget.onTokenGenerated?.call(_deviceToken);
       }
       setState(() {
         _submitting = false;
@@ -330,11 +427,7 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
                         ),
                         TextButton(
                           key: const Key('quick_auth_toggle_server_button'),
-                          onPressed: _submitting
-                              ? null
-                              : () => setState(
-                                    () => _showServerEditor = !_showServerEditor,
-                                  ),
+                          onPressed: _submitting ? null : _toggleServerEditor,
                           child: Text(s.quickAuthChangeServerButton),
                         ),
                       ],
@@ -349,7 +442,10 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
                               controller: _serverController,
                               enabled: !_submitting && !_loadingInfo,
                               keyboardType: TextInputType.url,
+                              textInputAction: TextInputAction.go,
                               autocorrect: false,
+                              onChanged: _onServerTextChanged,
+                              onSubmitted: (_) => _loadSetupInfo(),
                               decoration: InputDecoration(
                                 labelText: s.backendUrlLabel,
                                 hintText: s.backendUrlHint,
@@ -493,6 +589,22 @@ class _QuickAuthPageState extends State<QuickAuthPage> {
                 ),
               ),
             ),
+            if (info != null &&
+                info.imprintUrl != null &&
+                info.imprintUrl!.trim().isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: const Key('quick_auth_imprint_link'),
+                  onPressed: _submitting
+                      ? null
+                      : () => _openLegalLink(
+                            info.imprintUrl!,
+                            s.quickAuthImprintLink,
+                          ),
+                  child: Text(s.quickAuthImprintLink),
+                ),
+              ),
             if (_formError != null)
               Container(
                 margin: const EdgeInsets.only(top: 8, bottom: 8),
@@ -557,12 +669,48 @@ class _LegalWebViewSheet extends StatefulWidget {
 
 class _LegalWebViewSheetState extends State<_LegalWebViewSheet> {
   late final WebViewController _controller;
+  int _progress = 0;
+  String? _loadError;
 
   @override
   void initState() {
     super.initState();
     _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted);
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onProgress: (progress) {
+            if (!mounted) return;
+            setState(() => _progress = progress);
+          },
+          onPageStarted: (_) {
+            if (!mounted) return;
+            setState(() => _loadError = null);
+          },
+          onWebResourceError: (error) {
+            if (error.isForMainFrame == false) return;
+            if (!mounted) return;
+            setState(() => _loadError = error.description.trim());
+          },
+          onNavigationRequest: (request) {
+            if (!request.isMainFrame) {
+              return NavigationDecision.navigate;
+            }
+            if (QuickAuthPage.isAllowedLegalSheetUrl(request.url, widget.url)) {
+              return NavigationDecision.navigate;
+            }
+            if (mounted) {
+              Navigator.of(context).pop();
+            }
+            return NavigationDecision.prevent;
+          },
+        ),
+      );
+    _loadInitialUrl();
+  }
+
+  void _loadInitialUrl() {
+    setState(() => _loadError = null);
     final uri = Uri.tryParse(widget.url);
     if (uri != null) {
       _controller.loadRequest(uri);
@@ -595,7 +743,34 @@ class _LegalWebViewSheetState extends State<_LegalWebViewSheet> {
             ),
           ),
           const Divider(height: 1),
-          Expanded(child: WebViewWidget(controller: _controller)),
+          if (_progress > 0 && _progress < 100 && _loadError == null)
+            LinearProgressIndicator(value: _progress / 100.0, minHeight: 2),
+          Expanded(
+            child: _loadError != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            _loadError!.isEmpty
+                                ? s.pageLoadFailed
+                                : _loadError!,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _loadInitialUrl,
+                            icon: const Icon(Icons.refresh),
+                            label: Text(s.reloadButton),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : WebViewWidget(controller: _controller),
+          ),
         ],
       ),
     );

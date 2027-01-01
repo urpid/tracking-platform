@@ -42,8 +42,10 @@ class QuickAuthSessionCookies {
   final String cookieValue;
   final String activityCookieName;
   final String activityCookieValue;
+  final int? activityMaxAge;
   final String cookiePath;
   final bool secure;
+  final bool httpOnly;
   final String sameSite;
 
   const QuickAuthSessionCookies({
@@ -51,21 +53,66 @@ class QuickAuthSessionCookies {
     required this.cookieValue,
     required this.activityCookieName,
     required this.activityCookieValue,
+    this.activityMaxAge,
     required this.cookiePath,
     required this.secure,
+    this.httpOnly = true,
     required this.sameSite,
   });
 
   factory QuickAuthSessionCookies.fromJson(Map<String, dynamic> json) {
+    final maxAge = json['activity_max_age'];
     return QuickAuthSessionCookies(
       cookieName: (json['cookie_name'] as String?) ?? '',
       cookieValue: (json['cookie_value'] as String?) ?? '',
       activityCookieName: (json['activity_cookie_name'] as String?) ?? '',
       activityCookieValue: (json['activity_cookie_value'] as String?) ?? '',
+      activityMaxAge: maxAge is int && maxAge > 0 ? maxAge : null,
       cookiePath: (json['cookie_path'] as String?) ?? '/',
       secure: json['secure'] == true,
+      httpOnly: json['httponly'] != false,
       sameSite: (json['samesite'] as String?) ?? 'Lax',
     );
+  }
+
+  /// Ziel-URL für `android.webkit.CookieManager.setCookie`, passend zum Cookie-Pfad nach RFC 6265 §5.1.4.
+  static String cookieTargetUrl(String serverUrl) {
+    final trimmed = serverUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    if (trimmed.isEmpty) return '';
+    return trimmed.endsWith('.php') ? trimmed : '$trimmed/';
+  }
+
+  /// Baut vollständige `Set-Cookie`-Strings inkl. `Path`, `HttpOnly`, `SameSite`, `Secure` und `Max-Age`.
+  List<String> buildSetCookieHeaders({required bool isHttps}) {
+    final rawPath = cookiePath.trim();
+    final safePath = rawPath.isEmpty ||
+            !rawPath.startsWith('/') ||
+            rawPath.contains(';') ||
+            rawPath.contains('\r') ||
+            rawPath.contains('\n')
+        ? '/'
+        : rawPath;
+    final normalizedSameSite = switch (sameSite.trim().toLowerCase()) {
+      'strict' => 'Strict',
+      'none' => 'None',
+      _ => 'Lax',
+    };
+    final secureAttr = secure && isHttps ? '; Secure' : '';
+    final headers = <String>[];
+    if (cookieName.isNotEmpty && cookieValue.isNotEmpty) {
+      final httpOnlyAttr = httpOnly ? '; HttpOnly' : '';
+      headers.add(
+        '${Uri.encodeComponent(cookieName)}=${Uri.encodeComponent(cookieValue)}; Path=$safePath$httpOnlyAttr; SameSite=$normalizedSameSite$secureAttr',
+      );
+    }
+    if (activityCookieName.isNotEmpty && activityCookieValue.isNotEmpty) {
+      final maxAgeAttr =
+          activityMaxAge != null && activityMaxAge! > 0 ? '; Max-Age=$activityMaxAge' : '';
+      headers.add(
+        '${Uri.encodeComponent(activityCookieName)}=${Uri.encodeComponent(activityCookieValue)}$maxAgeAttr; Path=$safePath; HttpOnly; SameSite=$normalizedSameSite$secureAttr',
+      );
+    }
+    return headers;
   }
 }
 
@@ -190,6 +237,8 @@ class HttpQuickAuthClient implements QuickAuthApi {
       throw const QuickAuthException('network_error', null);
     } on HandshakeException {
       throw const QuickAuthException('network_error', null);
+    } on FormatException {
+      throw const QuickAuthException('network_error', null);
     } finally {
       client.close(force: true);
     }
@@ -248,6 +297,8 @@ class HttpQuickAuthClient implements QuickAuthApi {
     } on HttpException {
       throw const QuickAuthException('network_error', null);
     } on HandshakeException {
+      throw const QuickAuthException('network_error', null);
+    } on FormatException {
       throw const QuickAuthException('network_error', null);
     } finally {
       client.close(force: true);

@@ -27,6 +27,7 @@ abstract class TrackerPlatformApi {
   Future<PermissionsStatus> requestNotificationPermission();
   Future<PermissionsStatus> requestBatteryOptimizationExemption();
   Future<void> openAppSettings();
+  Future<bool> setWebViewCookies(String url, List<String> cookieHeaders);
 }
 
 class MethodChannelTrackerPlatform implements TrackerPlatformApi {
@@ -186,5 +187,24 @@ class MethodChannelTrackerPlatform implements TrackerPlatformApi {
   @override
   Future<void> openAppSettings() async {
     await _methodChannel.invokeMethod<void>('openAppSettings');
+  }
+
+  @override
+  Future<bool> setWebViewCookies(
+    String url,
+    List<String> cookieHeaders,
+  ) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
+    try {
+      final ok = await _methodChannel.invokeMethod<bool>(
+        'setWebViewCookies',
+        <String, dynamic>{'url': url, 'cookies': cookieHeaders},
+      );
+      return ok == true;
+    } on MissingPluginException {
+      return false;
+    }
   }
 }

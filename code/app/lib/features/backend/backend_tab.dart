@@ -13,12 +13,16 @@ class BackendTab extends StatefulWidget {
   final AppState state;
   final VoidCallback onOpenProfilesTab;
   final BackendWebViewBuilder? webViewBuilder;
+  final VoidCallback? onPendingVerificationResolved;
+  final VoidCallback? onPendingSessionCheckTriggered;
 
   const BackendTab({
     super.key,
     required this.state,
     required this.onOpenProfilesTab,
     this.webViewBuilder,
+    this.onPendingVerificationResolved,
+    this.onPendingSessionCheckTriggered,
   });
 
   @override
@@ -26,6 +30,46 @@ class BackendTab extends StatefulWidget {
 }
 
 class BackendTabState extends State<BackendTab> {
+  static const Set<String> _publicAuthAndLegalRoutes = <String>{
+    'installer',
+    'de/anmelden',
+    'en/login',
+    'de/registrieren',
+    'en/register',
+    'de/passwort-vergessen',
+    'en/forgot-password',
+    'de/passwort-zuruecksetzen',
+    'en/reset-password',
+    'de/bestaetigungslink-anfordern',
+    'en/resend-verification',
+    'de/email-bestaetigen',
+    'en/verify-email',
+    'de/email-aenderung-bestaetigen',
+    'en/confirm-email-change',
+    'de/agb',
+    'en/terms',
+    'de/datenschutz',
+    'en/privacy',
+    'de/impressum',
+    'en/imprint',
+  };
+
+  static bool isLoginRouteUrl(String? rawUrl) {
+    if (rawUrl == null || rawUrl.isEmpty) return false;
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return false;
+    final route = (uri.queryParameters['route'] ?? '').trim().toLowerCase();
+    return route == 'de/anmelden' || route == 'en/login';
+  }
+
+  static bool isAuthenticatedRouteUrl(String? rawUrl) {
+    if (rawUrl == null || rawUrl.isEmpty) return false;
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return false;
+    final route = (uri.queryParameters['route'] ?? '').trim().toLowerCase();
+    return route.isNotEmpty && !_publicAuthAndLegalRoutes.contains(route);
+  }
+
   WebViewController? _controller;
   String? _loadedProfileId;
   String? _loadedUrl;
@@ -64,6 +108,12 @@ class BackendTabState extends State<BackendTab> {
             onPageStarted: (_) {
               if (!mounted) return;
               setState(() => _loadError = null);
+            },
+            onPageFinished: (url) {
+              if (!mounted) return;
+              if (isAuthenticatedRouteUrl(url)) {
+                widget.onPendingVerificationResolved?.call();
+              }
             },
             onWebResourceError: (error) {
               if (error.isForMainFrame == false) return;
@@ -108,16 +158,36 @@ class BackendTabState extends State<BackendTab> {
     }
   }
 
-  Future<void> reloadIfOnLoginPage() async {
+  /// Prüft nach einem `pending_verification`-1-Click-Setup still im Hintergrund,
+  /// ob die E-Mail inzwischen bestätigt wurde, ohne bestehende Formulareingaben durch ein `reload()` zu leeren.
+  Future<void> checkPendingVerificationSession() async {
+    widget.onPendingSessionCheckTriggered?.call();
     final ctrl = _controller;
     if (ctrl == null) return;
     try {
       final current = await ctrl.currentUrl();
-      if (current == null || current.isEmpty) return;
-      final lower = current.toLowerCase();
-      if (lower.contains('anmelden') || lower.contains('login')) {
-        await ctrl.reload();
+      if (isAuthenticatedRouteUrl(current)) {
+        widget.onPendingVerificationResolved?.call();
+        return;
       }
+      if (!isLoginRouteUrl(current)) return;
+      await ctrl.runJavaScript(r'''
+(function() {
+  if (window.__tpCheckingPendingSession) return;
+  window.__tpCheckingPendingSession = true;
+  var current = window.location.href;
+  fetch(current, { credentials: 'same-origin', cache: 'no-store' })
+    .then(function(r) {
+      if (r.redirected && r.url && !/[?&]route=(?:de(?:%2F|\/)anmelden|en(?:%2F|\/)login)(?:&|#|$)/i.test(r.url)) {
+        window.location.replace(r.url);
+      }
+    })
+    .catch(function() {})
+    .finally(function() {
+      window.__tpCheckingPendingSession = false;
+    });
+})();
+''');
     } catch (_) {
       // Ignorieren, falls die WebView noch nicht bereit ist.
     }
