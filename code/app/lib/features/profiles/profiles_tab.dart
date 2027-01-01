@@ -175,10 +175,6 @@ class ProfilesTabState extends State<ProfilesTab> {
                 },
               ),
             const SizedBox(height: 16),
-            _AppSettingsSection(state: state),
-            const SizedBox(height: 16),
-            _PermissionsSection(permissions: perms, state: state),
-            const SizedBox(height: 16),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -213,6 +209,10 @@ class ProfilesTabState extends State<ProfilesTab> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            _PermissionsSection(permissions: perms, state: state),
+            const SizedBox(height: 16),
+            _AppSettingsSection(state: state),
             const SizedBox(height: 16),
             Card(
               child: Padding(

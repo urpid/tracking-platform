@@ -415,8 +415,10 @@ class AppStrings {
   String get landingDevNotice => isGerman
       ? 'Das gesamte System befindet sich derzeit noch in der Entwicklungsphase und wurde so konzipiert, dass die Hardware-Anforderungen so gering wie möglich bleiben.'
       : 'The entire system is currently still under development and was designed to keep hardware requirements as low as possible.';
-  String get landingHowToTitle =>
-      isGerman ? 'Reihenfolge zur Inbetriebnahme' : 'Setup steps';
+  String get landingHowToTitle => isGerman ? 'Inbetriebnahme' : 'Setup';
+  String get landingQuickAuthDescription => isGerman
+      ? 'Zugangsdaten eintragen und bei Bedarf Server ändern.'
+      : 'Enter your credentials and change the server if needed.';
   String get landingStepA => isGerman
       ? 'Server-URL in der App eintragen, Geräte-Token erzeugen und in die Zwischenablage kopieren.'
       : 'Enter the server URL in the app, generate a device token, and copy it to the clipboard.';
@@ -426,11 +428,6 @@ class AppStrings {
   String get landingStepC => isGerman
       ? 'Auf dem Server ein Gerät anlegen und das kopierte Geräte-Token dort eintragen.'
       : 'Create a device on the server and enter the copied device token.';
-  String get landingSetupTitle =>
-      isGerman ? 'Einrichtung starten' : 'Start setup';
-  String get landingSetupBody => isGerman
-      ? 'Starte direkt mit der Einrichtung oder schließe diese Übersicht:'
-      : 'Start setup right away or close this overview:';
   String get landingQuickAuthButton =>
       isGerman ? '1-Click-Setup' : '1-Click Setup';
   String get landingSetupCustomButton =>
@@ -442,8 +439,8 @@ class AppStrings {
   String get landingCardHeading =>
       isGerman ? 'Einleitung & Kurzanleitung' : 'Introduction & quick guide';
   String get landingCardBody => isGerman
-      ? 'Zeigt die Startseite mit der Übersicht zu den Betriebsarten und der Schritt-für-Schritt-Einrichtung erneut an.'
-      : 'Re-open the start page with an overview of hosting options and step-by-step setup instructions.';
+      ? 'Zeigt die Startseite mit der Übersicht zu den Betriebsarten und der Schritt-für-Schritt-Einrichtung.'
+      : 'Shows the start page with an overview of hosting options and step-by-step setup instructions.';
   String get openLandingPageButton =>
       isGerman ? 'Startseite öffnen' : 'Open start page';
 

@@ -354,8 +354,18 @@ void main() {
     await tester.tap(find.text('Einstellungen'));
     await tester.pumpAndSettle();
 
-    expect(find.text('App-Einstellungen'), findsOneWidget);
     expect(find.text('Server-Verbindung'), findsOneWidget);
+    expect(find.text('GPS Aus'), findsOneWidget);
+    expect(fakePlatform.languageSyncCalls, contains('system'));
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('app_language_selector')),
+      200.0,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('App-Einstellungen'), findsOneWidget);
     expect(find.byKey(const Key('app_language_selector')), findsOneWidget);
     final segmented = tester.widget<SegmentedButton<AppLanguage>>(
       find.byKey(const Key('app_language_selector')),
@@ -364,8 +374,6 @@ void main() {
       segmented.segments.map((s) => s.value).toList(),
       <AppLanguage>[AppLanguage.system, AppLanguage.en, AppLanguage.de],
     );
-    expect(find.text('GPS Aus'), findsOneWidget);
-    expect(fakePlatform.languageSyncCalls, contains('system'));
 
     // Auf Englisch umschalten
     await tester.tap(find.byKey(const Key('lang_option_en')));
@@ -374,8 +382,6 @@ void main() {
     expect(repo.loadAppLanguage(), AppLanguage.en);
     expect(fakePlatform.languageSyncCalls.last, 'en');
     expect(find.text('App Settings'), findsOneWidget);
-    expect(find.text('Server connection'), findsOneWidget);
-    expect(find.text('Android permissions & battery'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('GPS Off'), findsOneWidget);
 
@@ -386,8 +392,14 @@ void main() {
     expect(repo.loadAppLanguage(), AppLanguage.de);
     expect(fakePlatform.languageSyncCalls.last, 'de');
     expect(find.text('App-Einstellungen'), findsOneWidget);
-    expect(find.text('Server-Verbindung'), findsOneWidget);
     expect(find.text('GPS Aus'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Server-Verbindung'),
+      -200.0,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Server-Verbindung'), findsOneWidget);
   });
 
   testWidgets('Prominent Disclosure vor ACCESS_BACKGROUND_LOCATION fragt erst nach Zustimmung an', (
@@ -684,22 +696,57 @@ void main() {
     expect(find.byKey(const Key('landing_back_button')), findsNothing);
     expect(find.text('Willkommen bei der Tracking Platform'), findsOneWidget);
     expect(find.textContaining('https://tp.justweird.one'), findsWidgets);
-    expect(find.text('Reihenfolge zur Inbetriebnahme'), findsOneWidget);
+    expect(find.text('Inbetriebnahme'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('landing_close_button')),
+      200.0,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    final quickAuthBtn = find.byKey(const Key('landing_quick_auth_button'));
+    final quickAuthDesc = find.text(
+      'Zugangsdaten eintragen und bei Bedarf Server ändern.',
+    );
+    final customBtn = find.byKey(const Key('landing_setup_custom_button'));
+    final step1 = find.textContaining('Server-URL in der App eintragen');
+    final step2 = find.textContaining(
+      'Auf dem Server manuell ein Konto registrieren',
+    );
+    final step3 = find.textContaining('Auf dem Server ein Gerät anlegen');
+    final closeBtn = find.byKey(const Key('landing_close_button'));
+
+    expect(quickAuthBtn, findsOneWidget);
+    expect(quickAuthDesc, findsOneWidget);
+    expect(customBtn, findsOneWidget);
+    expect(find.byKey(const Key('landing_setup_hosted_button')), findsNothing);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    expect(find.textContaining('Server-URL in der App eintragen'), findsOneWidget);
-    expect(find.textContaining('Auf dem Server manuell ein Konto registrieren'), findsOneWidget);
-    expect(find.textContaining('Auf dem Server ein Gerät anlegen'), findsOneWidget);
-
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.byKey(const Key('landing_close_button')), 200.0, scrollable: scrollable);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('landing_quick_auth_button')), findsOneWidget);
-    expect(find.byKey(const Key('landing_setup_custom_button')), findsOneWidget);
-    expect(find.byKey(const Key('landing_setup_hosted_button')), findsNothing);
-    expect(find.byKey(const Key('landing_close_button')), findsOneWidget);
+    expect(step1, findsOneWidget);
+    expect(step2, findsOneWidget);
+    expect(step3, findsOneWidget);
+    expect(closeBtn, findsOneWidget);
     expect(find.text('Landingpage schließen'), findsOneWidget);
+
+    // Reihenfolge: a) 1-Click-Setup -> Beschreibung -> b) Setup starten -> Schritte 1–3 -> Schließen
+    expect(
+      tester.getBottomLeft(quickAuthBtn).dy,
+      lessThan(tester.getTopLeft(quickAuthDesc).dy),
+    );
+    expect(
+      tester.getBottomLeft(quickAuthDesc).dy,
+      lessThan(tester.getTopLeft(customBtn).dy),
+    );
+    expect(
+      tester.getBottomLeft(customBtn).dy,
+      lessThan(tester.getTopLeft(step1).dy),
+    );
+    expect(
+      tester.getBottomLeft(step3).dy,
+      lessThan(tester.getTopLeft(closeBtn).dy),
+    );
 
     // Über das AppBar-Sprachmenü auf Englisch umschalten
     await tester.tap(find.byKey(const Key('landing_language_menu')));
@@ -708,10 +755,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Close landing page'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Welcome to Tracking Platform'), -200.0, scrollable: scrollable);
+    expect(
+      find.text('Enter your credentials and change the server if needed.'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Welcome to Tracking Platform'),
+      -200.0,
+      scrollable: scrollable,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Welcome to Tracking Platform'), findsOneWidget);
-    expect(find.text('Setup steps'), findsOneWidget);
+    expect(find.text('Setup'), findsOneWidget);
   });
 
   testWidgets('Landingpage Option a öffnet Server-Dialog mit leerer URL und automatisch erzeugtem Token', (
@@ -900,7 +955,7 @@ void main() {
     expect(find.text(hintText), findsOneWidget);
   });
 
-  testWidgets('Wiederaufruf der Landingpage aus Einstellungen liegt oberhalb von About und kehrt zurück', (
+  testWidgets('Einleitung & Kurzanleitung liegt oberhalb von Berechtigungen, App-Einstellungen oberhalb von About und kehrt zurück', (
     WidgetTester tester,
   ) async {
     tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de', 'DE')];
@@ -936,21 +991,47 @@ void main() {
     await tester.pumpAndSettle();
 
     final openButton = find.byKey(const Key('open_landing_page_button'));
+    final permsHeading = find.text('Android-Berechtigungen & Akku');
+    final appSettingsHeading = find.text('App-Einstellungen');
     final aboutHeading = find.text('Über JustWeird Tracking Platform');
+    final scrollable = find.byType(Scrollable).first;
+
+    // Einleitung & Kurzanleitung liegt oberhalb von Berechtigungen, ohne "erneut an"
+    expect(openButton, findsOneWidget);
+    expect(
+      find.text(
+        'Zeigt die Startseite mit der Übersicht zu den Betriebsarten und der Schritt-für-Schritt-Einrichtung.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('erneut an'), findsNothing);
+    expect(permsHeading, findsOneWidget);
+    expect(
+      tester.getTopLeft(openButton).dy,
+      lessThan(tester.getTopLeft(permsHeading).dy),
+    );
+
+    // App-Einstellungen wurde nach unten getauscht und liegt oberhalb von About
     await tester.scrollUntilVisible(
       aboutHeading,
       200.0,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: scrollable,
     );
     await tester.pumpAndSettle();
-
-    expect(openButton, findsOneWidget);
+    expect(appSettingsHeading, findsOneWidget);
     expect(aboutHeading, findsOneWidget);
     expect(
-      tester.getTopLeft(openButton).dy,
+      tester.getTopLeft(appSettingsHeading).dy,
       lessThan(tester.getTopLeft(aboutHeading).dy),
     );
 
+    // Zurück nach oben und Startseite öffnen
+    await tester.scrollUntilVisible(
+      openButton,
+      -200.0,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(openButton);
     await tester.pumpAndSettle();
 
@@ -962,26 +1043,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('landing_page')), findsNothing);
     expect(find.text('Server-Verbindung'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      aboutHeading,
-      200.0,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(aboutHeading, findsOneWidget);
+    expect(openButton, findsOneWidget);
 
-    // Erneut öffnen und über Option c schließen -> ebenfalls zurück zu Einstellungen
+    // Erneut öffnen und über Schließen-Button schließen -> ebenfalls zurück zu Einstellungen
     await tester.tap(openButton);
     await tester.pumpAndSettle();
     await _tapLandingAction(tester, const Key('landing_close_button'));
     expect(find.byKey(const Key('landing_page')), findsNothing);
     expect(find.text('Server-Verbindung'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      aboutHeading,
-      200.0,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(aboutHeading, findsOneWidget);
+    expect(openButton, findsOneWidget);
   });
 }
